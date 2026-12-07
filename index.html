@@ -2431,13 +2431,19 @@ const StepForms = {
       <span><strong>Need to upload heavier videos or extra files (over ${CONFIG.MAX_BUNDLE_MB} MB)?</strong> Check this to upload them directly to our Heavy Media Box folder.</span>
     </label>
     ${f.hasHeavyMedia ? `<div class="note reveal"><span class="note__icon">${stIcon('current', 20)}</span><div class="note__body">
-      <span class="note__title">Heavy Media Box upload · Tag with <code class="mono">${esc(tag)}</code></span>
-      Upload large videos or extra assets directly to the Heavy Media Box folder below, and <strong>include the tag <code class="mono">${esc(tag)}</code></strong> in the Box File Request description so we can link them to your story.
-      <div style="display:flex;flex-wrap:wrap;gap:.75rem;margin-top:.75rem">
+      <div class="note__title" style="margin-bottom:.4rem">Heavy Media Box Upload · Tag: <code class="mono" style="padding:.15rem .45rem;background:var(--cds-layer-02);border:1px solid var(--cds-border-subtle-01)">${esc(tag)}</code></div>
+      <ol style="margin:.25rem 0 .75rem 1.25rem;display:grid;gap:.3rem">
+        <li>Click <strong>Copy tag</strong> below.</li>
+        <li>Open the Heavy Media Box folder and drop your large videos or extra files.</li>
+        <li><strong>Paste the tag <code class="mono">${esc(tag)}</code></strong> into the <strong>Description</strong> field in Box so we can link them to your story.</li>
+      </ol>
+      <div style="display:flex;flex-wrap:wrap;gap:.75rem">
         <button type="button" class="btn btn--tertiary btn--sm" data-action="copy-box-ref">Copy tag (${esc(tag)})</button>
-        <a class="btn btn--ghost btn--sm" href="${esc(CONFIG.IBM_BOX_HEAVY_MEDIA_URL)}" target="_blank" rel="noopener noreferrer">Open in new tab ${icon('launch', 16)}</a>
+        <a class="btn btn--primary btn--sm" href="${esc(CONFIG.IBM_BOX_HEAVY_MEDIA_URL)}" target="_blank" rel="noopener noreferrer">Open Heavy Media Box ${icon('launch', 16)}</a>
       </div>
-      <iframe src="${esc(CONFIG.IBM_BOX_HEAVY_MEDIA_URL)}" title="IBM Box Heavy Media Upload" style="width:100%;height:520px;border:1px solid var(--cds-border-subtle-01);margin-top:.875rem;background:#fff" loading="lazy"></iframe>
+      <details style="margin-top:.75rem"><summary class="link t-label" style="cursor:pointer">Or upload inline here (may ask browser storage permission)</summary>
+        <iframe src="${esc(CONFIG.IBM_BOX_HEAVY_MEDIA_URL)}" title="IBM Box Heavy Media Upload" style="width:100%;height:520px;border:1px solid var(--cds-border-subtle-01);margin-top:.5rem;background:#fff" loading="lazy"></iframe>
+      </details>
     </div></div>` : ''}
     <div><h3 class="group-title" data-check="logo">Client logo <span class="opt muted" style="font-weight:400">(optional)</span> <span class="label__ok">${stIcon('ok', 14)}</span></h3>
       <p class="helper">The latest client logo that should appear with the story. Only a logo cleared for use, please.</p>
@@ -2804,21 +2810,26 @@ async function submitStory() {
       label: `Story reference · ${res.id}`,
       title: `Upload ${fileName} to IBM Box`,
       body: isZip
-        ? `<p>Your complete submission bundle <strong><code>${esc(fileName)}</code></strong> (story JSON + ${res.count} ${res.count === 1 ? 'media file' : 'media files'}) has been downloaded. Drop it into the Box uploader below to finish.</p>
-           <iframe src="${esc(CONFIG.IBM_BOX_REQUEST_URL)}" title="IBM Box Story Submission Upload" style="width:100%;height:460px;border:1px solid var(--cds-border-subtle-01);margin-top:.875rem;background:#fff"></iframe>
+        ? `<p>Your complete submission bundle <strong><code>${esc(fileName)}</code></strong> (story JSON + ${res.count} ${res.count === 1 ? 'media file' : 'media files'}) has been downloaded.</p>
+           <p class="helper" style="margin-top:.5rem">Click <strong>Open IBM Box File Request</strong> below and upload this single <strong><code>${esc(fileName)}</code></strong> file to finish.</p>
            <div style="display:flex;flex-wrap:wrap;gap:.75rem;margin-top:1rem">
-             <button type="button" class="btn btn--tertiary" data-action="confirm-submitted">I've uploaded to Box — finish${icon('checkmark', 16)}</button>
+             <a class="btn btn--primary" href="${esc(CONFIG.IBM_BOX_REQUEST_URL)}" target="_blank" rel="noopener noreferrer">Open IBM Box File Request ${icon('launch', 16)}</a>
              <button type="button" class="btn btn--secondary" data-action="download-bundle">Download ${esc(fileName)} again</button>
-             <a class="btn btn--ghost" href="${esc(CONFIG.IBM_BOX_REQUEST_URL)}" target="_blank" rel="noopener noreferrer">Open Box in new tab ${icon('launch', 16)}</a>
-           </div>`
-        : `<p>Your story data <strong><code>${esc(fileName)}</code></strong> has been downloaded${res.missingBinary ? ' (some files were added in an earlier browser session or exceed 200 MB)' : ''}. Drop it into the Box uploader below.</p>
-           <iframe src="${esc(CONFIG.IBM_BOX_REQUEST_URL)}" title="IBM Box Story Submission Upload" style="width:100%;height:460px;border:1px solid var(--cds-border-subtle-01);margin-top:.875rem;background:#fff"></iframe>
-           <div style="display:flex;flex-wrap:wrap;gap:.75rem;margin-top:1rem">
              <button type="button" class="btn btn--tertiary" data-action="confirm-submitted">I've uploaded to Box — finish${icon('checkmark', 16)}</button>
+           </div>
+           <details style="margin-top:.875rem"><summary class="link t-label" style="cursor:pointer">Or upload inline here (may ask browser storage permission)</summary>
+             <iframe src="${esc(CONFIG.IBM_BOX_REQUEST_URL)}" title="IBM Box Story Submission Upload" style="width:100%;height:460px;border:1px solid var(--cds-border-subtle-01);margin-top:.5rem;background:#fff" loading="lazy"></iframe>
+           </details>`
+        : `<p>Your story data <strong><code>${esc(fileName)}</code></strong> has been downloaded${res.missingBinary ? ' (some files were added in an earlier browser session or exceed 200 MB)' : ''}.</p>
+           <p class="helper" style="margin-top:.5rem">Click <strong>Open IBM Box File Request</strong> below and upload <strong><code>${esc(fileName)}</code></strong> alongside your visual assets.</p>
+           <div style="display:flex;flex-wrap:wrap;gap:.75rem;margin-top:1rem">
+             <a class="btn btn--primary" href="${esc(CONFIG.IBM_BOX_REQUEST_URL)}" target="_blank" rel="noopener noreferrer">Open IBM Box File Request ${icon('launch', 16)}</a>
              <button type="button" class="btn btn--secondary" data-action="download-json">Download ${esc(fileName)} again</button>
-             <button type="button" class="btn btn--ghost" data-action="copy-payload">Copy JSON</button>
-             <a class="btn btn--ghost" href="${esc(CONFIG.IBM_BOX_REQUEST_URL)}" target="_blank" rel="noopener noreferrer">Open Box in new tab ${icon('launch', 16)}</a>
-           </div>`,
+             <button type="button" class="btn btn--tertiary" data-action="confirm-submitted">I've uploaded to Box — finish${icon('checkmark', 16)}</button>
+           </div>
+           <details style="margin-top:.875rem"><summary class="link t-label" style="cursor:pointer">Or upload inline here (may ask browser storage permission)</summary>
+             <iframe src="${esc(CONFIG.IBM_BOX_REQUEST_URL)}" title="IBM Box Story Submission Upload" style="width:100%;height:460px;border:1px solid var(--cds-border-subtle-01);margin-top:.5rem;background:#fff" loading="lazy"></iframe>
+           </details>`,
     });
   } finally {
     delete btn.dataset.busy; btn.disabled = false; btn.innerHTML = `Submit story${icon('arrowRight', 16, 'icon--fwd')}`;
