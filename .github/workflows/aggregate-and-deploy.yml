@@ -1,0 +1,149 @@
+name: Aggregate Submissions & Deploy Pages
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'index.html'
+      - 'data/summary.json'
+      - '.github/workflows/aggregate-and-deploy.yml'
+  issues:
+    types: [opened, edited, labeled, unlabeled, closed, reopened, deleted]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Aggregate submissions and build site
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Aggregate yearbook-submission issues into data/summary.json
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const path = require('path');
+
+            const SECTORS = [
+              'Banking & Financial Markets',
+              'Communications & Media',
+              'Energy & Utilities',
+              'Healthcare & Life Sciences',
+              'Industrial & Manufacturing',
+              'Insurance',
+              'Public Sector',
+              'Retail & Consumer',
+            ];
+
+            const counts = Object.fromEntries(SECTORS.map(s => [s, 0]));
+            let total = 0;
+
+            const issues = await github.paginate(github.rest.issues.listForRepo, {
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              labels: 'yearbook-submission',
+              state: 'all',
+              per_page: 100,
+            });
+
+            for (const issue of issues) {
+              if (issue.pull_request) continue;
+              // Skip issues explicitly marked invalid/duplicate if closed with "not_planned"
+              if (issue.state === 'closed' && issue.state_reason === 'not_planned') continue;
+
+              const body = issue.body || '';
+              let sector = '';
+
+              // 1. Try fenced JSON metadata block
+              const jsonMatch = body.match(/```json\s*([\s\S]*?)```/i);
+              if (jsonMatch) {
+                try {
+                  const parsed = JSON.parse(jsonMatch[1]);
+                  if (parsed && typeof parsed.sector === 'string') {
+                    sector = parsed.sector.trim();
+                  }
+                } catch (e) { /* ignore malformed JSON */ }
+              }
+
+              // 2. Fallback to Markdown field format: "- **Sector:** Value" or "### Sector\nValue"
+              if (!sector) {
+                const mdMatch =
+                  body.match(/\*\*Sector:\*\*\s*(.+)/i) ||
+                  body.match(/###\s*Sector\s*\r?\n+([^\r\n]+)/i);
+                if (mdMatch) sector = mdMatch[1].trim();
+              }
+
+              // 3. Fallback to issue title prefix: "[Submission] Sector: Title"
+              if (!sector && issue.title) {
+                const titleMatch = issue.title.match(/^\[Submission\]\s*([^:]+):/i);
+                if (titleMatch) sector = titleMatch[1].trim();
+              }
+
+              if (sector && Object.prototype.hasOwnProperty.call(counts, sector)) {
+                counts[sector] += 1;
+              }
+              total += 1;
+            }
+
+            const summary = {
+              updatedAt: new Date().toISOString(),
+              total,
+              sectors: counts,
+            };
+
+            const outPath = path.join(process.cwd(), 'data', 'summary.json');
+            fs.mkdirSync(path.dirname(outPath), { recursive: true });
+            fs.writeFileSync(outPath, JSON.stringify(summary, null, 2) + '\n', 'utf8');
+            core.info(`Aggregated ${total} submission(s) across ${SECTORS.length} sectors.`);
+
+      - name: Commit updated summary.json if changed
+        run: |
+          if ! git diff --quiet data/summary.json; then
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git add data/summary.json
+            git commit -m "chore(data): update submission summary [skip ci]"
+            git push
+          else
+            echo "No changes to data/summary.json"
+          fi
+
+      - name: Stage static site for GitHub Pages
+        run: |
+          rm -rf _site
+          mkdir -p _site/data
+          cp index.html _site/index.html
+          cp data/summary.json _site/data/summary.json
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
