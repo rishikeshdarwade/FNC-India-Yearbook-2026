@@ -2434,8 +2434,8 @@ const StepForms = {
       <div class="note__title" style="margin-bottom:.4rem">Heavy Media Box Upload · Tag: <code class="mono" style="padding:.15rem .45rem;background:var(--cds-layer-02);border:1px solid var(--cds-border-subtle-01)">${esc(tag)}</code></div>
       <ol style="margin:.25rem 0 .75rem 1.25rem;display:grid;gap:.3rem">
         <li>Click <strong>Copy tag</strong> below.</li>
-        <li>Open the Heavy Media Box folder and drop your large videos or extra files.</li>
-        <li><strong>Paste the tag <code class="mono">${esc(tag)}</code></strong> into the <strong>Description</strong> field in Box so we can link them to your story.</li>
+        <li><strong>Prefix your file name with the tag</strong> (e.g. <code class="mono">${esc(tag)}_video.mp4</code>) so it is visible directly in the Box folder.</li>
+        <li>Drop the renamed file(s) into the Heavy Media Box uploader below.</li>
       </ol>
       <div style="display:flex;flex-wrap:wrap;gap:.75rem">
         <button type="button" class="btn btn--tertiary btn--sm" data-action="copy-box-ref">Copy tag (${esc(tag)})</button>
