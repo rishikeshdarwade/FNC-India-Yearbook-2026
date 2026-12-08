@@ -2570,15 +2570,19 @@ const StepForms = {
       <span><strong style="display:block;color:var(--cds-text-primary)">Have files over ${CONFIG.MAX_BUNDLE_MB} MB? Upload heavy media separately</strong>
       <span class="helper" style="display:block;margin-top:.2rem">Tick this box to open the Heavy Media Box uploader.</span></span>
     </label>
-    ${f.hasHeavyMedia ? `<div class="note reveal"><span class="note__icon">${stIcon('current', 20)}</span><div class="note__body">
-      <div class="note__title" style="margin-bottom:.4rem">Heavy Media Box Upload · Tag: <code class="mono" style="padding:.15rem .45rem;background:var(--cds-layer-02);border:1px solid var(--cds-border-subtle-01)">${esc(tag)}</code></div>
-      <ol style="margin:.25rem 0 .75rem 1.25rem;display:grid;gap:.3rem">
+    ${f.hasHeavyMedia ? `<div class="note reveal" style="align-items:flex-start"><span class="note__icon">${stIcon('current', 20)}</span><div class="note__body" style="min-width:0;width:100%">
+      <div class="note__title" style="margin-bottom:.5rem">Heavy Media Box Upload</div>
+      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin-bottom:.75rem;padding:.5rem .75rem;background:var(--cds-layer-02);border:1px solid var(--cds-border-subtle-01)">
+        <span class="t-label" style="color:var(--cds-text-helper)">Your tag:</span>
+        <code class="mono" style="word-break:break-all;font-weight:500;color:var(--cds-text-primary)">${esc(tag)}</code>
+      </div>
+      <ol style="margin:0 0 .875rem 1.25rem;display:grid;gap:.35rem">
         <li>Click <strong>Copy tag</strong> below.</li>
-        <li><strong>Prefix your file name with the tag</strong> (e.g. <code class="mono">${esc(tag)}_video.mp4</code>) so it is visible directly in the Box folder.</li>
-        <li>Drop the renamed file(s) into the Heavy Media Box uploader below.</li>
+        <li>Prefix your heavy file name with that tag (e.g. <code class="mono" style="word-break:break-all">${esc(tag)}_video.mp4</code>) so it is visible in Box.</li>
+        <li>Drop the renamed file(s) into the Box uploader below and submit.</li>
       </ol>
       <div style="display:flex;flex-wrap:wrap;gap:.75rem">
-        <button type="button" class="btn btn--tertiary btn--sm" data-action="copy-box-ref">Copy tag (${esc(tag)})</button>
+        <button type="button" class="btn btn--tertiary btn--sm" data-action="copy-box-ref">Copy tag</button>
         <a class="btn btn--ghost btn--sm" href="${esc(heavyUrl)}" target="_blank" rel="noopener noreferrer">Open in new tab ${icon('launch', 16)}</a>
       </div>
       <iframe src="${esc(heavyUrl)}" title="IBM Box Heavy Media Upload" style="width:100%;height:520px;border:1px solid var(--cds-border-subtle-01);margin-top:.875rem;background:#fff" loading="lazy"></iframe>
@@ -2961,7 +2965,7 @@ async function submitStory() {
            ${verifyBlock}
            <div style="display:flex;flex-wrap:wrap;gap:.75rem;margin-top:1rem">
              <button type="button" class="btn btn--tertiary" data-action="confirm-submitted">I've uploaded to Box — finish${icon('checkmark', 16)}</button>
-             <button type="button" class="btn btn--secondary" data-action="download-bundle">Download ${esc(fileName)} again</button>
+             <button type="button" class="btn btn--secondary" data-action="download-bundle">Download bundle again</button>
              <a class="btn btn--ghost" href="${esc(boxUrl)}" target="_blank" rel="noopener noreferrer">Open Box in new tab ${icon('launch', 16)}</a>
            </div>`
         : `<p>Your story data <strong><code>${esc(fileName)}</code></strong> has been downloaded${res.missingBinary ? ' (some files were added in an earlier browser session or exceed 200 MB)' : ''}. Drop it into the Box uploader below (<strong>${esc(sectorName)}</strong> folder).</p>
@@ -2969,7 +2973,7 @@ async function submitStory() {
            ${verifyBlock}
            <div style="display:flex;flex-wrap:wrap;gap:.75rem;margin-top:1rem">
              <button type="button" class="btn btn--tertiary" data-action="confirm-submitted">I've uploaded to Box — finish${icon('checkmark', 16)}</button>
-             <button type="button" class="btn btn--secondary" data-action="download-json">Download ${esc(fileName)} again</button>
+             <button type="button" class="btn btn--secondary" data-action="download-json">Download JSON again</button>
              <a class="btn btn--ghost" href="${esc(boxUrl)}" target="_blank" rel="noopener noreferrer">Open Box in new tab ${icon('launch', 16)}</a>
            </div>`,
     });
