@@ -1411,18 +1411,34 @@ textarea.input { height: auto; min-height: 6rem; padding: .6875rem 1rem; resize:
 const CONFIG = {
   IBM_BOX_REQUEST_URL: 'https://ibm.ent.box.com/f/512be919722d4c408a3653913229807c',
   IBM_BOX_HEAVY_MEDIA_URL: 'https://ibm.ent.box.com/f/8589e4e4858b4af5ae4a9eb7f7fbc185',
+  IBM_BOX_VERIFY_URL: 'https://ibm.box.com/s/o7k3n817lqkk597rtwswgb3ixi3i9s8x',
+  SECTOR_BOX_URLS: {
+    'Communications':     { submission: 'https://ibm.ent.box.com/f/95fe46d24c0d4c56b5d62bb33ecd77fa', heavyMedia: 'https://ibm.ent.box.com/f/497d19c0f0de4035b5cfc35942e48ee2' },
+    'CSU - ISA':          { submission: 'https://ibm.ent.box.com/f/3eb6d9f4845446a7ac890da8e8419a50', heavyMedia: 'https://ibm.ent.box.com/f/5fab2837aeff413086a8a85ca93a84a3' },
+    'Distribution':       { submission: 'https://ibm.ent.box.com/f/5f2c09774be74b7bbb6517f6d4f76e9b', heavyMedia: 'https://ibm.ent.box.com/f/15c53418ed7c485ab4d6f94b0cf89db2' },
+    'Financial Services': { submission: 'https://ibm.ent.box.com/f/8c11e17268ee466389a170fae6005e61', heavyMedia: 'https://ibm.ent.box.com/f/d19ad0a082a446398c49ad40f68048db' },
+    'IBM Account':        { submission: 'https://ibm.ent.box.com/f/cf45886c913c42c3aa11e24a8d79d17a', heavyMedia: 'https://ibm.ent.box.com/f/76e2070b71fe45bba12374f87ebaebcd' },
+    'Industrial':         { submission: 'https://ibm.ent.box.com/f/0c9e8b8e7e1f496ca7be4ea50d999aba', heavyMedia: 'https://ibm.ent.box.com/f/19bb80a6e6c9491fa720336b4452b531' },
+    'Public':             { submission: 'https://ibm.ent.box.com/f/d9cc3df6e3bb4e7d90c0c7dd97b3b881', heavyMedia: 'https://ibm.ent.box.com/f/76e8279247ce45aabf59c7267b274dd3' },
+    'CROSS':              { submission: 'https://ibm.ent.box.com/f/0031948b258d40c988ad3f2a444ec0b2', heavyMedia: 'https://ibm.ent.box.com/f/b582821e2c57469196e9bdded78ed9e0' },
+    'N/A':                { submission: 'https://ibm.ent.box.com/f/87006dd738794ddaa26e389e5e9f49d5', heavyMedia: 'https://ibm.ent.box.com/f/5df73f202ffc4f15aae261e6606529bb' },
+  },
   MAX_BUNDLE_MB: 200,
   SUMMARY_URL: './data/summary.json'
 };
+
+const boxRequestUrlFor = (sector = state.form.sector) => (CONFIG.SECTOR_BOX_URLS && CONFIG.SECTOR_BOX_URLS[sector] && CONFIG.SECTOR_BOX_URLS[sector].submission) || CONFIG.IBM_BOX_REQUEST_URL;
+const heavyBoxUrlFor = (sector = state.form.sector) => (CONFIG.SECTOR_BOX_URLS && CONFIG.SECTOR_BOX_URLS[sector] && CONFIG.SECTOR_BOX_URLS[sector].heavyMedia) || CONFIG.IBM_BOX_HEAVY_MEDIA_URL;
+const verifyBoxUrl = () => (CONFIG.IBM_BOX_VERIFY_URL && !CONFIG.IBM_BOX_VERIFY_URL.includes('YOUR_VERIFY_FOLDER_ID')) ? CONFIG.IBM_BOX_VERIFY_URL : '';
 
 const STORAGE_KEY = 'yb26-portal-v1';
 const EDITION = 'FNC India Yearbook 2026';
 
 // PLACEHOLDER LISTS. The source form says "Select your answer" without values;
 // replace with the confirmed sector, service-line, market and content-type lists.
-const SECTORS = ['Banking & Financial Markets', 'Insurance', 'Communications & Media', 'Industrial & Manufacturing', 'Retail & Consumer', 'Energy & Utilities', 'Healthcare & Life Sciences', 'Public Sector'];
-const SERVICE_LINES = ['Application Development', 'Application Management', 'Data & AI', 'Cloud Engineering', 'Enterprise Applications', 'Quality Engineering', 'Finance & Operations', 'Cybersecurity'];
-const MARKETS = ['Americas', 'EMEA', 'APAC', 'Japan', 'India & South Asia'];
+const SECTORS = ['Communications','CSU - ISA','Distribution','Financial Services','IBM Account','Industrial','Public','CROSS','N/A'];
+const SERVICE_LINES = [ 'Application Operations',' Business Application','Cyber Security','Hybrid Cloud and Data','Strategy & Transformation', 'CROSS', 'N/A'];
+const MARKETS = ['Americas', 'EMEA', 'APAC', 'Japan', 'India & South Asia','N/A'];
 const CONTENT_TYPES = ['Client success story', 'Innovation / accelerator', 'Team achievement', 'People milestone', 'Award & recognition'];
 
 // Themes and sub-topics, in the order given in the data collection form (Page 2, Q6).
@@ -1879,6 +1895,7 @@ function openHelpModal() {
           <li>Review all 6 sections (use <strong>Edit</strong> to update any section) and click <strong>Submit story</strong>.</li>
           <li>Your browser automatically downloads <code class="mono">YB26-XXXX-XXXX_YourName.zip</code>.</li>
           <li>In the modal, click <strong>Allow</strong> if prompted for Box cookies/storage, drop your <code class="mono">.zip</code> into the embedded Box uploader (<code class="mono">01_Story_Submissions</code>), and submit the Box form.</li>
+          <li>Click <strong>Verify upload in &lt;Selected Sector&gt; folder</strong> (or <strong>Check submission in Box</strong> on the confirmation screen) to confirm your file appears inside your sector's Box folder.</li>
           <li>Click <strong>I've uploaded to Box — finish</strong> to complete your submission.</li>
         </ol>
         ${guideImg(8, 'Step 7 Check and submit')}
@@ -1992,6 +2009,7 @@ function SuccessHero() {
       <p class="eyebrow">Submitted ${fmtDate(parseDate(sb.at), true)} · Reference ${esc(sb.id)}</p>
       <h1 class="hero__title" id="hero-title" tabindex="-1">Your story is<br><span class="grad-text">in the book.</span></h1>
       <p class="hero__lede">${first ? `Thank you, ${esc(first)}. ` : 'Thank you. '}“${esc(f.title)}” is with the yearbook team${t ? `, under ${esc(t.name)}` : ''}, with ${sb.assets} ${sb.assets === 1 ? 'visual' : 'visuals'} filed in Box. ${sb.pending ? 'It is marked as awaiting lead approval. ' : ''}There is nothing more you need to do for now.</p>
+      ${verifyBoxUrl() ? `<div class="note note--success" style="margin-top:1rem"><span class="note__icon">${stIcon('ok', 20)}</span><div class="note__body"><div class="note__title">Verify your upload in Box</div>Check inside the <strong>${esc(f.sector || 'your selected industry')}</strong> folder in Box to confirm your submission (<code class="mono">${esc(sb.id)}</code>) is listed.<div style="margin-top:.625rem"><a class="btn btn--primary btn--sm" href="${esc(verifyBoxUrl())}" target="_blank" rel="noopener noreferrer">Check submission in Box ${icon('launch', 16)}</a></div></div></div>` : ''}
       <div class="hero__cta">
         <a class="btn btn--primary" href="#/submit">View your submission${icon('arrowRight', 16, 'icon--fwd')}</a>
         <button type="button" class="btn btn--tertiary" data-action="new-story">Submit another story${icon('add', 16)}</button>
@@ -2513,7 +2531,7 @@ const StepForms = {
   </div>`,
 
   assets: () => {
-    const f = state.form, tag = storyTag(), usedMB = (totalBundleBytes() / (1024 * 1024)).toFixed(1);
+    const f = state.form, tag = storyTag(), usedMB = (totalBundleBytes() / (1024 * 1024)).toFixed(1), heavyUrl = heavyBoxUrlFor(f.sector);
     return `<div class="form">
     <div><h3 class="group-title" data-check="assets">Supporting visuals <span class="label__ok">${stIcon('ok', 14)}</span></h3>
       <p class="helper">High-resolution originals are best. All files added here are bundled into <strong>${esc(tag)}.zip</strong> (<strong>${usedMB} / ${CONFIG.MAX_BUNDLE_MB} MB</strong> used).</p>
@@ -2531,9 +2549,9 @@ const StepForms = {
       </ol>
       <div style="display:flex;flex-wrap:wrap;gap:.75rem">
         <button type="button" class="btn btn--tertiary btn--sm" data-action="copy-box-ref">Copy tag (${esc(tag)})</button>
-        <a class="btn btn--ghost btn--sm" href="${esc(CONFIG.IBM_BOX_HEAVY_MEDIA_URL)}" target="_blank" rel="noopener noreferrer">Open in new tab ${icon('launch', 16)}</a>
+        <a class="btn btn--ghost btn--sm" href="${esc(heavyUrl)}" target="_blank" rel="noopener noreferrer">Open in new tab ${icon('launch', 16)}</a>
       </div>
-      <iframe src="${esc(CONFIG.IBM_BOX_HEAVY_MEDIA_URL)}" title="IBM Box Heavy Media Upload" style="width:100%;height:520px;border:1px solid var(--cds-border-subtle-01);margin-top:.875rem;background:#fff" loading="lazy"></iframe>
+      <iframe src="${esc(heavyUrl)}" title="IBM Box Heavy Media Upload" style="width:100%;height:520px;border:1px solid var(--cds-border-subtle-01);margin-top:.875rem;background:#fff" loading="lazy"></iframe>
     </div></div>` : ''}
     <div><h3 class="group-title" data-check="logo">Client logo <span class="opt muted" style="font-weight:400">(optional)</span> <span class="label__ok">${stIcon('ok', 14)}</span></h3>
       <p class="helper">The latest client logo that should appear with the story. Only a logo cleared for use, please.</p>
@@ -2649,9 +2667,9 @@ function renderSubmitted() {
     </div></div></div>
     <div class="grid flow">
       <div class="flow__main flow__main--wide">
-        <div class="note note--success" style="margin-bottom:var(--cds-spacing-06)"><span class="note__icon">${stIcon('ok', 20)}</span><div class="note__body"><span class="note__title">This story has been submitted.</span> It can no longer be edited or sent again from here. If anything needs to change, your Sector / SL SPOC can help.</div></div>
+        <div class="note note--success" style="margin-bottom:var(--cds-spacing-06)"><span class="note__icon">${stIcon('ok', 20)}</span><div class="note__body"><span class="note__title">This story has been submitted.</span> It can no longer be edited or sent again from here. If anything needs to change, your Sector / SL SPOC can help.${verifyBoxUrl() ? ` Check inside the <strong>${esc(f.sector || 'your selected industry')}</strong> folder in Box to confirm your file is listed.` : ''}</div></div>
         ${Review(true)}
-        <div class="actions"><span></span><div class="btn-set"><button type="button" class="btn btn--tertiary" data-action="new-story">Submit another story${icon('add', 16)}</button><a class="btn btn--primary" href="#/">Back to overview${icon('arrowRight', 16, 'icon--fwd')}</a></div></div>
+        <div class="actions"><span></span><div class="btn-set">${verifyBoxUrl() ? `<a class="btn btn--secondary" href="${esc(verifyBoxUrl())}" target="_blank" rel="noopener noreferrer">Check submission in Box ${icon('launch', 16)}</a>` : ''}<button type="button" class="btn btn--tertiary" data-action="new-story">Submit another story${icon('add', 16)}</button><a class="btn btn--primary" href="#/">Back to overview${icon('arrowRight', 16, 'icon--fwd')}</a></div></div>
       </div>
       <aside class="flow__rail" aria-label="Yearbook preview">${Rail()}</aside>
     </div></div>`;
@@ -2896,23 +2914,33 @@ async function submitStory() {
     const res = await downloadSubmissionBundle();
     const isZip = res.kind === 'zip';
     const fileName = isZip ? `${res.id}.zip` : `${res.id}.json`;
+    const boxUrl = boxRequestUrlFor(state.form.sector);
+    const vUrl = verifyBoxUrl() || CONFIG.IBM_BOX_VERIFY_URL;
+    const sectorName = state.form.sector || 'your selected industry';
+    const verifyBlock = `<div class="note note--success" style="margin-top:1rem"><span class="note__icon">${stIcon('ok', 20)}</span><div class="note__body">
+      <div class="note__title">Verify your submission in Box</div>
+      After uploading, open Box and check inside the <strong>${esc(sectorName)}</strong> folder to confirm <strong><code>${esc(fileName)}</code></strong> appears.
+      <div style="margin-top:.625rem"><a class="btn btn--primary btn--sm" href="${esc(vUrl)}" target="_blank" rel="noopener noreferrer">Verify upload in ${esc(sectorName)} folder ${icon('launch', 16)}</a></div>
+    </div></div>`;
     openModal({
-      label: `Story reference · ${res.id}`,
+      label: `Story reference · ${res.id}${state.form.sector ? ' · ' + state.form.sector : ''}`,
       title: `Upload ${fileName} to IBM Box`,
       body: isZip
-        ? `<p>Your complete submission bundle <strong><code>${esc(fileName)}</code></strong> (story JSON + ${res.count} ${res.count === 1 ? 'media file' : 'media files'}) has been downloaded. Drop it into the Box uploader below to finish.</p>
-           <iframe src="${esc(CONFIG.IBM_BOX_REQUEST_URL)}" title="IBM Box Story Submission Upload" style="width:100%;height:460px;border:1px solid var(--cds-border-subtle-01);margin-top:.875rem;background:#fff"></iframe>
+        ? `<p>Your complete submission bundle <strong><code>${esc(fileName)}</code></strong> (story JSON + ${res.count} ${res.count === 1 ? 'media file' : 'media files'}) has been downloaded. Drop it into the Box uploader below (<strong>${esc(sectorName)}</strong> folder) to finish.</p>
+           <iframe src="${esc(boxUrl)}" title="IBM Box Story Submission Upload" style="width:100%;height:460px;border:1px solid var(--cds-border-subtle-01);margin-top:.875rem;background:#fff"></iframe>
+           ${verifyBlock}
            <div style="display:flex;flex-wrap:wrap;gap:.75rem;margin-top:1rem">
              <button type="button" class="btn btn--tertiary" data-action="confirm-submitted">I've uploaded to Box — finish${icon('checkmark', 16)}</button>
              <button type="button" class="btn btn--secondary" data-action="download-bundle">Download ${esc(fileName)} again</button>
-             <a class="btn btn--ghost" href="${esc(CONFIG.IBM_BOX_REQUEST_URL)}" target="_blank" rel="noopener noreferrer">Open Box in new tab ${icon('launch', 16)}</a>
+             <a class="btn btn--ghost" href="${esc(boxUrl)}" target="_blank" rel="noopener noreferrer">Open Box in new tab ${icon('launch', 16)}</a>
            </div>`
-        : `<p>Your story data <strong><code>${esc(fileName)}</code></strong> has been downloaded${res.missingBinary ? ' (some files were added in an earlier browser session or exceed 200 MB)' : ''}. Drop it into the Box uploader below.</p>
-           <iframe src="${esc(CONFIG.IBM_BOX_REQUEST_URL)}" title="IBM Box Story Submission Upload" style="width:100%;height:460px;border:1px solid var(--cds-border-subtle-01);margin-top:.875rem;background:#fff"></iframe>
+        : `<p>Your story data <strong><code>${esc(fileName)}</code></strong> has been downloaded${res.missingBinary ? ' (some files were added in an earlier browser session or exceed 200 MB)' : ''}. Drop it into the Box uploader below (<strong>${esc(sectorName)}</strong> folder).</p>
+           <iframe src="${esc(boxUrl)}" title="IBM Box Story Submission Upload" style="width:100%;height:460px;border:1px solid var(--cds-border-subtle-01);margin-top:.875rem;background:#fff"></iframe>
+           ${verifyBlock}
            <div style="display:flex;flex-wrap:wrap;gap:.75rem;margin-top:1rem">
              <button type="button" class="btn btn--tertiary" data-action="confirm-submitted">I've uploaded to Box — finish${icon('checkmark', 16)}</button>
              <button type="button" class="btn btn--secondary" data-action="download-json">Download ${esc(fileName)} again</button>
-             <a class="btn btn--ghost" href="${esc(CONFIG.IBM_BOX_REQUEST_URL)}" target="_blank" rel="noopener noreferrer">Open Box in new tab ${icon('launch', 16)}</a>
+             <a class="btn btn--ghost" href="${esc(boxUrl)}" target="_blank" rel="noopener noreferrer">Open Box in new tab ${icon('launch', 16)}</a>
            </div>`,
     });
   } finally {

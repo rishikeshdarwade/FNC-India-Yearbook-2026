@@ -86,7 +86,8 @@ This guide walks contributors through submitting a story for the **FNC India Yea
 3. Your browser automatically generates and downloads **`YB26-XXXX-XXXX_YourName.zip`** (containing your structured `.json` story data and all staged media files).
 4. In the popup modal, if your browser prompts **"Allow `ibm.ent.box.com` to use cookies and site data / storage access?"**, click **Allow** (or use **Open Box in new tab**).
 5. Drag and drop **`YB26-XXXX-XXXX_YourName.zip`** into the embedded **IBM Box File Request** uploader (`01_Story_Submissions`) and submit the Box form.
-6. Click **I've uploaded to Box — finish** to complete your submission.
+6. *(Optional)* Click **Verify upload in `<Selected Sector>` folder** (or **Check submission in Box** on the confirmation screen) to confirm your file appears inside your sector's Box folder.
+7. Click **I've uploaded to Box — finish** to complete your submission.
 
 > **[Screenshot 8: Step 7 — Check & submit screen]**
 >
