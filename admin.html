@@ -183,7 +183,14 @@ tbody tr:hover { background: var(--cds-layer-hover-01); }
 
 .media-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: .75rem; margin-top: .5rem; }
 .media-card { background: var(--cds-layer-02); border: 1px solid var(--cds-border-subtle-00); padding: .5rem; display: grid; gap: .4rem; }
-.media-card img, .media-card video { width: 100%; height: 8rem; object-fit: cover; background: #000; }
+.media-card img, .media-card video { width: 100%; height: 8rem; object-fit: contain; background: #000; }
+.media-card img { background: repeating-conic-gradient(#e0e0e0 0% 25%, #ffffff 0% 50%) 50% / 14px 14px; }
+.auth-wrap { min-height: calc(100vh - var(--shell-h) - 6rem); display: grid; place-items: center; }
+.auth-card { width: min(26rem, 100%); background: var(--cds-layer-01); border: 1px solid var(--cds-border-subtle-01); padding: 2rem; display: grid; gap: 1.25rem; box-shadow: var(--shadow); }
+.auth-card h1 { margin: .25rem 0 0; font-size: 1.5rem; font-weight: 400; }
+.auth-field { display: grid; gap: .375rem; }
+.auth-field label { font-size: .75rem; color: var(--cds-text-secondary); }
+.auth-err { font-size: .8125rem; color: var(--cds-support-error); min-height: 1.1rem; }
 .media-card__name { font-size: .75rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 .toasts { position: fixed; top: 3.75rem; right: 1rem; z-index: 950; display: grid; gap: .5rem; width: min(24rem, calc(100vw - 2rem)); pointer-events: none; }
@@ -201,6 +208,7 @@ tbody tr:hover { background: var(--cds-layer-hover-01); }
     <div class="hdr__name"><span>IBM</span> Yearbook <span>FNC India · 2026</span></div>
     <span class="hdr__badge">Admin Collation</span>
     <div class="hdr__right">
+      <button class="btn btn--ghost btn--sm" id="logout-btn" hidden style="color:#f4f4f4">Sign out</button>
       <button class="hdr__btn" id="theme-btn" aria-label="Toggle theme" title="Switch theme"></button>
     </div>
   </header>
@@ -228,8 +236,26 @@ const ICONS = {
 };
 const icon = (n, sz = 16) => `<svg width="${sz}" height="${sz}" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="${ICONS[n] || ''}"/></svg>`;
 
+// Salted SHA-256 of "<AUTH_SALT>:<lowercase_username>:<password>" (no plaintext credentials stored in HTML).
+// To rotate: compute sha256("yb26-salt:<username>:<new_password>") and replace AUTH_HASH below.
+const AUTH_SALT = 'yb26-salt';
+const AUTH_HASH = 'f6fac6eae74af3a0aea0cee78917659175b40dadd194d50bf235003a6034be3a';
+const AUTH_SESSION_KEY = 'yb26-admin-auth';
+
+async function sha256Hex(str) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+  return Array.from(new Uint8Array(buf), b => b.toString(16).padStart(2, '0')).join('');
+}
+
+async function verifyCredentials(user, pass) {
+  const digest = await sha256Hex(`${AUTH_SALT}:${String(user || '').trim().toLowerCase()}:${String(pass || '')}`);
+  return digest === AUTH_HASH;
+}
+
 const state = {
   theme: 'g100',
+  authed: sessionStorage.getItem(AUTH_SESSION_KEY) === AUTH_HASH,
+  authError: '',
   stories: [], // { key, data, media: Map<filename, { url, type, size }> }
   filters: { q: '', sector: '', theme: '', review: '', heavy: '' },
 };
@@ -511,6 +537,33 @@ function openStoryModal(key) {
 
 /* Render */
 function render() {
+  $('#theme-btn').innerHTML = icon(state.theme === 'g100' ? 'sun' : 'moon', 20);
+  const logoutBtn = $('#logout-btn');
+  if (logoutBtn) logoutBtn.hidden = !state.authed;
+
+  if (!state.authed) {
+    $('#app').innerHTML = `
+      <div class="auth-wrap">
+        <form class="auth-card" id="auth-form" autocomplete="on">
+          <div>
+            <p class="eyebrow">FNC India Yearbook 2026</p>
+            <h1>Admin Sign In</h1>
+          </div>
+          <div class="auth-field">
+            <label for="auth-user">Username</label>
+            <input class="input" id="auth-user" type="text" autocomplete="username" required autofocus>
+          </div>
+          <div class="auth-field">
+            <label for="auth-pass">Password</label>
+            <input class="input" id="auth-pass" type="password" autocomplete="current-password" required>
+          </div>
+          <div class="auth-err" id="auth-err">${esc(state.authError)}</div>
+          <button class="btn btn--primary" type="submit" style="justify-content:center">Sign in</button>
+        </form>
+      </div>`;
+    return;
+  }
+
   const all = state.stories, shown = filteredStories();
   const approved = all.filter(s => s.data.approval?.reviewed === 'approved').length;
   const heavy = all.filter(s => s.data.assets?.hasHeavyMedia).length;
@@ -604,7 +657,37 @@ function render() {
 }
 
 /* Events */
+document.addEventListener('submit', async e => {
+  if (e.target.id !== 'auth-form') return;
+  e.preventDefault();
+  const user = $('#auth-user')?.value || '';
+  const pass = $('#auth-pass')?.value || '';
+  try {
+    const ok = await verifyCredentials(user, pass);
+    if (ok) {
+      state.authed = true;
+      state.authError = '';
+      try { sessionStorage.setItem(AUTH_SESSION_KEY, AUTH_HASH); } catch (err) {}
+      render();
+    } else {
+      state.authError = 'Invalid username or password.';
+      const errEl = $('#auth-err');
+      if (errEl) errEl.textContent = state.authError;
+    }
+  } catch (err) {
+    state.authError = 'Browser crypto unavailable (use HTTPS or localhost).';
+    const errEl = $('#auth-err');
+    if (errEl) errEl.textContent = state.authError;
+  }
+});
+
 document.addEventListener('click', e => {
+  if (e.target.closest('#logout-btn')) {
+    state.authed = false;
+    try { sessionStorage.removeItem(AUTH_SESSION_KEY); } catch (err) {}
+    render();
+    return;
+  }
   if (e.target.id === 'theme-btn' || e.target.closest('#theme-btn')) {
     state.theme = state.theme === 'g100' ? 'white' : 'g100';
     document.documentElement.dataset.carbonTheme = state.theme;
