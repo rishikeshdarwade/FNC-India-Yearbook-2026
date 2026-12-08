@@ -1423,12 +1423,35 @@ const CONFIG = {
     'CROSS':              { submission: 'https://ibm.ent.box.com/f/0031948b258d40c988ad3f2a444ec0b2', heavyMedia: 'https://ibm.ent.box.com/f/b582821e2c57469196e9bdded78ed9e0' },
     'N/A':                { submission: 'https://ibm.ent.box.com/f/87006dd738794ddaa26e389e5e9f49d5', heavyMedia: 'https://ibm.ent.box.com/f/5df73f202ffc4f15aae261e6606529bb' },
   },
+  SERVICE_LINE_BOX_URLS: {
+    'Application Operations':   { submission: 'https://ibm.ent.box.com/f/5a5e7b6dd5ae4318aa3824fbde56ab92', heavyMedia: 'https://ibm.ent.box.com/f/da1d7f74c784410c99bc91c4c61e05a4' },
+    'Business Application':     { submission: 'https://ibm.ent.box.com/f/556feb51dc1a4129ab6425f7b54c2abf', heavyMedia: 'https://ibm.ent.box.com/f/c866a9b30fb64778b12ed26f5d078281' },
+    'Cyber Security':           { submission: 'https://ibm.ent.box.com/f/f4d0f04266ee49ca932cbdc6dff5c613', heavyMedia: 'https://ibm.ent.box.com/f/9ddac34acc214580ba403f7976b21cec' },
+    'Hybrid Cloud and Data':    { submission: 'https://ibm.ent.box.com/f/acb48066762644f38414d18a283def6e', heavyMedia: 'https://ibm.ent.box.com/f/2f39dc53ec2144e78f88b6fc702f3dec' },
+    'Strategy & Transformation':{ submission: 'https://ibm.ent.box.com/f/1279cff9339e4916ada07a18248b1e3f', heavyMedia: 'https://ibm.ent.box.com/f/e8a3ecb5aef7453a96abbd9cc61bc2f7' },
+  },
   MAX_BUNDLE_MB: 200,
   SUMMARY_URL: './data/summary.json'
 };
 
-const boxRequestUrlFor = (sector = state.form.sector) => (CONFIG.SECTOR_BOX_URLS && CONFIG.SECTOR_BOX_URLS[sector] && CONFIG.SECTOR_BOX_URLS[sector].submission) || CONFIG.IBM_BOX_REQUEST_URL;
-const heavyBoxUrlFor = (sector = state.form.sector) => (CONFIG.SECTOR_BOX_URLS && CONFIG.SECTOR_BOX_URLS[sector] && CONFIG.SECTOR_BOX_URLS[sector].heavyMedia) || CONFIG.IBM_BOX_HEAVY_MEDIA_URL;
+function targetFolderInfo(f = state.form) {
+  const sec = (f.sector || '').trim();
+  const sl = (f.serviceLine || '').trim();
+  if (sec && sec !== 'N/A') {
+    const entry = CONFIG.SECTOR_BOX_URLS && CONFIG.SECTOR_BOX_URLS[sec];
+    return { name: sec, submission: entry?.submission || CONFIG.IBM_BOX_REQUEST_URL, heavyMedia: entry?.heavyMedia || CONFIG.IBM_BOX_HEAVY_MEDIA_URL };
+  }
+  if (sec === 'N/A' && sl) {
+    const entry = CONFIG.SERVICE_LINE_BOX_URLS && CONFIG.SERVICE_LINE_BOX_URLS[sl];
+    if (entry && (entry.submission || entry.heavyMedia)) {
+      return { name: sl, submission: entry.submission || CONFIG.IBM_BOX_REQUEST_URL, heavyMedia: entry.heavyMedia || CONFIG.IBM_BOX_HEAVY_MEDIA_URL };
+    }
+    return { name: sl, submission: CONFIG.SECTOR_BOX_URLS?.['N/A']?.submission || CONFIG.IBM_BOX_REQUEST_URL, heavyMedia: CONFIG.SECTOR_BOX_URLS?.['N/A']?.heavyMedia || CONFIG.IBM_BOX_HEAVY_MEDIA_URL };
+  }
+  return { name: sec || sl || 'your selected industry', submission: CONFIG.IBM_BOX_REQUEST_URL, heavyMedia: CONFIG.IBM_BOX_HEAVY_MEDIA_URL };
+}
+const boxRequestUrlFor = () => targetFolderInfo().submission;
+const heavyBoxUrlFor = () => targetFolderInfo().heavyMedia;
 const verifyBoxUrl = () => (CONFIG.IBM_BOX_VERIFY_URL && !CONFIG.IBM_BOX_VERIFY_URL.includes('YOUR_VERIFY_FOLDER_ID')) ? CONFIG.IBM_BOX_VERIFY_URL : '';
 
 const STORAGE_KEY = 'yb26-portal-v1';
@@ -1437,8 +1460,8 @@ const EDITION = 'FNC India Yearbook 2026';
 // PLACEHOLDER LISTS. The source form says "Select your answer" without values;
 // replace with the confirmed sector, service-line, market and content-type lists.
 const SECTORS = ['Communications','CSU - ISA','Distribution','Financial Services','IBM Account','Industrial','Public','CROSS','N/A'];
-const SERVICE_LINES = [ 'Application Operations',' Business Application','Cyber Security','Hybrid Cloud and Data','Strategy & Transformation', 'CROSS', 'N/A'];
-const MARKETS = ['Americas', 'EMEA', 'APAC', 'Japan', 'India & South Asia','N/A'];
+const SERVICE_LINES = ['Application Operations', 'Business Application', 'Cyber Security', 'Hybrid Cloud and Data', 'Strategy & Transformation', 'CROSS', 'N/A'];
+const MARKETS = ['ASEAN', 'AUSTRALIA/NEW ZEALAND', 'CANADIAN', 'DACH', 'FRANCE', 'GREATER CHINA GROUP', 'INDIA/SOUTH ASIA', 'ITALY', 'JAPAN', 'KOREA', 'LATIN AMERICA', 'MIDDLE EAST/AFRICA', 'NCEE', 'SPGI', 'UKI', 'US TOP', 'OTHERS'];
 const CONTENT_TYPES = ['Client success story', 'Innovation / accelerator', 'Team achievement', 'People milestone', 'Award & recognition'];
 
 // Themes and sub-topics, in the order given in the data collection form (Page 2, Q6).
@@ -1636,7 +1659,7 @@ async function copyText(text, title = 'Copied') {
 
 const emptyForm = () => ({
   sector: '', serviceLine: '', submittedBy: '', email: '', owner: '',
-  theme: '', subTheme: '', market: '', title: '', contentType: '', summary: '', fullContent: '', highlights: '',
+  theme: '', subTheme: '', market: '', clientName: '', title: '', contentType: '', summary: '', fullContent: '', highlights: '',
   clientContext: '', contribution: '', impact: '', people: [],
   assets: [], logo: [], hasHeavyMedia: false,
   featured: '', fpName: '', fpRole: '', fpQuote: '', fpPhoto: [],
@@ -1669,8 +1692,10 @@ function ensureDraftId() {
 
 function storyTag() {
   const id = ensureDraftId();
-  const who = (state.form.submittedBy || '').trim().replace(/[^A-Za-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 28);
-  return who ? `${id}_${who}` : id;
+  const clean = (s, max) => (s || '').trim().replace(/[^A-Za-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, max);
+  const client = clean(state.form.clientName, 20);
+  const who = clean(state.form.submittedBy, 20);
+  return [id, client, who].filter(Boolean).join('_');
 }
 
 async function loadSummary() {
@@ -1695,9 +1720,9 @@ function load() {
     if (!raw) return;
     const saved = JSON.parse(raw);
     state = { ...freshState(), ...saved, form: { ...emptyForm(), ...(saved.form || {}) } };
-    // Uploads cannot survive a reload: mark anything unfinished as interrupted.
+    // File binaries in memory cannot survive a page reload: require re-selecting them so the ZIP is complete.
     ['assets', 'logo', 'fpPhoto'].forEach(k => state.form[k].forEach(f => {
-      if (f.status === 'uploading' || f.status === 'queued') { f.status = 'error'; f.error = 'Upload interrupted'; }
+      if (!f.invalid && f.status !== 'error') { f.status = 'error'; f.error = 'Page reloaded — remove & re-add file for ZIP'; }
     }));
   } catch (e) { /* storage unavailable: run in memory */ }
 }
@@ -1744,7 +1769,7 @@ function sectionItems(id, f = state.form) {
       ['submittedBy', 'Content submitted by', has(f.submittedBy)], ['email', "Submitter's email ID", validEmail(f.email)],
       ['owner', 'Content owner / primary contact', has(f.owner)]];
     case 'story': return [
-      ['theme', 'Theme', has(f.theme)], ['market', 'Market', has(f.market)], ['title', 'Content title', has(f.title)],
+      ['theme', 'Theme', has(f.theme)], ['market', 'Market', has(f.market)], ['clientName', 'Client name', has(f.clientName)], ['title', 'Content title', has(f.title)],
       ['contentType', 'Content type', has(f.contentType)], ['summary', 'Content summary', has(f.summary)],
       ['highlights', 'Key highlights / takeaways', has(f.highlights)]];
     case 'impact': return [
@@ -2009,7 +2034,7 @@ function SuccessHero() {
       <p class="eyebrow">Submitted ${fmtDate(parseDate(sb.at), true)} · Reference ${esc(sb.id)}</p>
       <h1 class="hero__title" id="hero-title" tabindex="-1">Your story is<br><span class="grad-text">in the book.</span></h1>
       <p class="hero__lede">${first ? `Thank you, ${esc(first)}. ` : 'Thank you. '}“${esc(f.title)}” is with the yearbook team${t ? `, under ${esc(t.name)}` : ''}, with ${sb.assets} ${sb.assets === 1 ? 'visual' : 'visuals'} filed in Box. ${sb.pending ? 'It is marked as awaiting lead approval. ' : ''}There is nothing more you need to do for now.</p>
-      ${verifyBoxUrl() ? `<div class="note note--success" style="margin-top:1rem"><span class="note__icon">${stIcon('ok', 20)}</span><div class="note__body"><div class="note__title">Verify your upload in Box</div>Check inside the <strong>${esc(f.sector || 'your selected industry')}</strong> folder in Box to confirm your submission (<code class="mono">${esc(sb.id)}</code>) is listed.<div style="margin-top:.625rem"><a class="btn btn--primary btn--sm" href="${esc(verifyBoxUrl())}" target="_blank" rel="noopener noreferrer">Check submission in Box ${icon('launch', 16)}</a></div></div></div>` : ''}
+      ${verifyBoxUrl() ? `<div class="note note--success" style="margin-top:1rem"><span class="note__icon">${stIcon('ok', 20)}</span><div class="note__body"><div class="note__title">Verify your upload in Box</div>Check inside the <strong>${esc(targetFolderInfo(f).name)}</strong> folder in Box to confirm your submission (<code class="mono">${esc(sb.id)}</code>) is listed.<div style="margin-top:.625rem"><a class="btn btn--primary btn--sm" href="${esc(verifyBoxUrl())}" target="_blank" rel="noopener noreferrer">Check submission in Box ${icon('launch', 16)}</a></div></div></div>` : ''}
       <div class="hero__cta">
         <a class="btn btn--primary" href="#/submit">View your submission${icon('arrowRight', 16, 'icon--fwd')}</a>
         <button type="button" class="btn btn--tertiary" data-action="new-story">Submit another story${icon('add', 16)}</button>
@@ -2497,7 +2522,7 @@ function fRadios(key, legend, options, o = {}) {
 /* Steps -------------------------------------------------------------------- */
 const StepForms = {
   details: () => `<div class="form">
-    <div class="form__row form__row--2">${fSelect('sector', 'Sector', SECTORS)}${fSelect('serviceLine', 'Service line', SERVICE_LINES)}</div>
+    <div class="form__row form__row--2">${fSelect('sector', 'Sector', SECTORS, { helper: 'Select N/A if this is a Service Line story without a specific sector.' })}${fSelect('serviceLine', 'Service line', SERVICE_LINES)}</div>
     ${fText('submittedBy', 'Content submitted by', { placeholder: 'Your full name', auto: 'name' })}
     ${fText('email', "Submitter's email ID", { type: 'email', placeholder: 'name@ibm.com', auto: 'email', helper: 'We only use this to follow up on this story.' })}
     ${fText('owner', 'Content owner / primary contact', { placeholder: 'Who should the yearbook team contact about this story?', helper: 'Can be you or someone else on the team.' })}
@@ -2514,7 +2539,8 @@ const StepForms = {
     </fieldset>
     ${t ? `<div class="field reveal"><div class="field__top"><span class="label" data-check="subTheme">Focus area within ${esc(t.name)} <span class="opt">(optional)</span><span class="label__ok">${stIcon('ok', 14)}</span></span></div>
       <div class="chips">${t.subs.map(s => `<button type="button" class="chip" data-action="subtheme" data-val="${esc(s)}" aria-pressed="${f.subTheme === s}">${esc(s)}</button>`).join('')}</div></div>` : ''}
-    <div class="form__row form__row--2">${fSelect('market', 'Which market is the story from?', MARKETS)}${fSelect('contentType', 'Content type', CONTENT_TYPES)}</div>
+    <div class="form__row form__row--2">${fSelect('market', 'Which market is the story from?', MARKETS)}${fText('clientName', 'Client name', { placeholder: 'Client name (or "NA" if none)', helper: 'Included in your submission tag.' })}</div>
+    ${fSelect('contentType', 'Content type', CONTENT_TYPES)}
     ${fText('title', 'Content title', { counter: true, max: 120, placeholder: 'A short headline for the story', helper: 'Recommended: 60–80 characters.',
       after: '<div class="meter" data-meter="title"><span class="meter__zone"></span><span class="meter__fill"></span></div>' })}
     ${fArea('summary', 'Content summary', { counter: true, max: 300, rows: 3, placeholder: 'The story in two or three sentences', helper: 'Maximum 300 characters.' })}
@@ -2534,11 +2560,15 @@ const StepForms = {
     const f = state.form, tag = storyTag(), usedMB = (totalBundleBytes() / (1024 * 1024)).toFixed(1), heavyUrl = heavyBoxUrlFor(f.sector);
     return `<div class="form">
     <div><h3 class="group-title" data-check="assets">Supporting visuals <span class="label__ok">${stIcon('ok', 14)}</span></h3>
-      <p class="helper">High-resolution originals are best. All files added here are bundled into <strong>${esc(tag)}.zip</strong> (<strong>${usedMB} / ${CONFIG.MAX_BUNDLE_MB} MB</strong> used).</p>
+      <p class="helper">High-resolution originals are best. All files added here are bundled into <strong>${esc(tag)}.zip</strong> (<strong data-bundle-used>${usedMB} / ${CONFIG.MAX_BUNDLE_MB} MB</strong> used).</p>
       <div data-uploader="assets"></div></div>
-    <label class="radio" style="align-items:flex-start;padding:.75rem 1rem;background:var(--cds-layer-01);border:1px solid var(--cds-border-subtle-01)">
-      <input type="checkbox" id="f-hasHeavyMedia" data-field="hasHeavyMedia" data-rerender ${f.hasHeavyMedia ? 'checked' : ''} style="margin-top:.2rem">
-      <span><strong>Need to upload heavier videos or extra files (over ${CONFIG.MAX_BUNDLE_MB} MB)?</strong> Check this to upload them directly to our Heavy Media Box folder.</span>
+    <div><h3 class="group-title" data-check="logo">Client logo <span class="opt muted" style="font-weight:400">(optional)</span> <span class="label__ok">${stIcon('ok', 14)}</span></h3>
+      <p class="helper">The latest client logo that should appear with the story. Only a logo cleared for use, please.</p>
+      <div data-uploader="logo"></div></div>
+    <label style="display:flex;align-items:flex-start;gap:.75rem;padding:1rem;background:var(--cds-layer-01);border:1px solid ${f.hasHeavyMedia ? 'var(--cds-interactive)' : 'var(--cds-border-subtle-01)'};cursor:pointer">
+      <input type="checkbox" id="f-hasHeavyMedia" data-field="hasHeavyMedia" data-rerender ${f.hasHeavyMedia ? 'checked' : ''} style="width:1.25rem;height:1.25rem;margin:.1rem 0 0;flex:none;accent-color:var(--cds-button-primary);cursor:pointer">
+      <span><strong style="display:block;color:var(--cds-text-primary)">Have files over ${CONFIG.MAX_BUNDLE_MB} MB? Upload heavy media separately</strong>
+      <span class="helper" style="display:block;margin-top:.2rem">Tick this box to open the Heavy Media Box uploader.</span></span>
     </label>
     ${f.hasHeavyMedia ? `<div class="note reveal"><span class="note__icon">${stIcon('current', 20)}</span><div class="note__body">
       <div class="note__title" style="margin-bottom:.4rem">Heavy Media Box Upload · Tag: <code class="mono" style="padding:.15rem .45rem;background:var(--cds-layer-02);border:1px solid var(--cds-border-subtle-01)">${esc(tag)}</code></div>
@@ -2553,9 +2583,6 @@ const StepForms = {
       </div>
       <iframe src="${esc(heavyUrl)}" title="IBM Box Heavy Media Upload" style="width:100%;height:520px;border:1px solid var(--cds-border-subtle-01);margin-top:.875rem;background:#fff" loading="lazy"></iframe>
     </div></div>` : ''}
-    <div><h3 class="group-title" data-check="logo">Client logo <span class="opt muted" style="font-weight:400">(optional)</span> <span class="label__ok">${stIcon('ok', 14)}</span></h3>
-      <p class="helper">The latest client logo that should appear with the story. Only a logo cleared for use, please.</p>
-      <div data-uploader="logo"></div></div>
   </div>`;
   },
 
@@ -2601,7 +2628,7 @@ function Review(readOnly = false) {
     : `<dd class="${required ? 'is-missing' : 'is-empty'}">${required ? 'Missing' : 'Not provided'}</dd>`; };
   const rows = {
     details: `<dt>Sector</dt>${val(f.sector)}<dt>Service line</dt>${val(f.serviceLine)}<dt>Submitted by</dt>${val(f.submittedBy)}<dt>Email</dt>${validEmail(f.email) ? `<dd>${esc(f.email)}</dd>` : '<dd class="is-missing">Missing or not valid</dd>'}<dt>Content owner</dt>${val(f.owner)}`,
-    story: `<dt>Theme</dt>${val(t ? t.name + (f.subTheme ? ' · ' + f.subTheme : '') : '')}<dt>Market</dt>${val(f.market)}<dt>Title</dt>${val(f.title)}<dt>Content type</dt>${val(f.contentType)}<dt>Summary</dt>${val(f.summary)}<dt>Key highlights</dt>${val(f.highlights)}<dt>Full content</dt>${has(f.fullContent) ? `<dd>${num(f.fullContent.length)} characters</dd>` : '<dd class="is-empty">Not provided</dd>'}`,
+    story: `<dt>Theme</dt>${val(t ? t.name + (f.subTheme ? ' · ' + f.subTheme : '') : '')}<dt>Market</dt>${val(f.market)}<dt>Client name</dt>${val(f.clientName)}<dt>Title</dt>${val(f.title)}<dt>Content type</dt>${val(f.contentType)}<dt>Summary</dt>${val(f.summary)}<dt>Key highlights</dt>${val(f.highlights)}<dt>Full content</dt>${has(f.fullContent) ? `<dd>${num(f.fullContent.length)} characters</dd>` : '<dd class="is-empty">Not provided</dd>'}`,
     impact: `<dt>Client context</dt>${val(f.clientContext)}<dt>FNC India contribution</dt>${val(f.contribution)}<dt>Business impact</dt>${val(f.impact)}<dt>People / teams</dt>${val(f.people.join(', '))}`,
     assets: `<dt>Supporting visuals</dt>${files(f.assets, true)}<dt>Heavy media in Box</dt><dd>${f.hasHeavyMedia ? `Yes — tagged <span class="mono">${esc(storyTag())}</span>` : 'No'}</dd><dt>Client logo</dt>${files(f.logo, false)}`,
     people: `<dt>Featured person</dt>${val(LABELS[f.featured])}${f.featured === 'yes' ? `<dt>Name</dt>${val(f.fpName)}<dt>Designation</dt>${val(f.fpRole)}<dt>Quote</dt>${val(f.fpQuote, false)}<dt>Photograph</dt>${files(f.fpPhoto, false)}` : ''}`,
@@ -2667,7 +2694,7 @@ function renderSubmitted() {
     </div></div></div>
     <div class="grid flow">
       <div class="flow__main flow__main--wide">
-        <div class="note note--success" style="margin-bottom:var(--cds-spacing-06)"><span class="note__icon">${stIcon('ok', 20)}</span><div class="note__body"><span class="note__title">This story has been submitted.</span> It can no longer be edited or sent again from here. If anything needs to change, your Sector / SL SPOC can help.${verifyBoxUrl() ? ` Check inside the <strong>${esc(f.sector || 'your selected industry')}</strong> folder in Box to confirm your file is listed.` : ''}</div></div>
+        <div class="note note--success" style="margin-bottom:var(--cds-spacing-06)"><span class="note__icon">${stIcon('ok', 20)}</span><div class="note__body"><span class="note__title">This story has been submitted.</span> It can no longer be edited or sent again from here. If anything needs to change, your Sector / SL SPOC can help.${verifyBoxUrl() ? ` Check inside the <strong>${esc(targetFolderInfo(f).name)}</strong> folder in Box to confirm your file is listed.` : ''}</div></div>
         ${Review(true)}
         <div class="actions"><span></span><div class="btn-set">${verifyBoxUrl() ? `<a class="btn btn--secondary" href="${esc(verifyBoxUrl())}" target="_blank" rel="noopener noreferrer">Check submission in Box ${icon('launch', 16)}</a>` : ''}<button type="button" class="btn btn--tertiary" data-action="new-story">Submit another story${icon('add', 16)}</button><a class="btn btn--primary" href="#/">Back to overview${icon('arrowRight', 16, 'icon--fwd')}</a></div></div>
       </div>
@@ -2742,6 +2769,7 @@ function refreshMeta() {
   const meter = $('[data-meter="title"]');
   if (meter) { const n = f.title.length; meter.classList.toggle('is-good', inSweetSpot(f)); meter.classList.toggle('is-over', n > 80); $('.meter__fill', meter).style.width = clamp(n, 0, 100) + '%'; }
   const sb = $('#submit-btn'); if (sb && !sb.dataset.busy) sb.disabled = !c.complete;
+  const bu = $('[data-bundle-used]'); if (bu) bu.textContent = `${(totalBundleBytes() / (1024 * 1024)).toFixed(1)} / ${CONFIG.MAX_BUNDLE_MB} MB`;
   $$('.hdr__nav a[href="#/submit"]').forEach(a => { a.textContent = storyLabel(); });
 }
 
@@ -2789,6 +2817,7 @@ function buildSubmissionPayload() {
       theme: t ? t.name : f.theme,
       subTheme: f.subTheme || '',
       market: f.market,
+      clientName: f.clientName,
       contentType: f.contentType,
       title: f.title,
       summary: f.summary,
@@ -2914,9 +2943,10 @@ async function submitStory() {
     const res = await downloadSubmissionBundle();
     const isZip = res.kind === 'zip';
     const fileName = isZip ? `${res.id}.zip` : `${res.id}.json`;
-    const boxUrl = boxRequestUrlFor(state.form.sector);
+    const target = targetFolderInfo(state.form);
+    const boxUrl = target.submission;
     const vUrl = verifyBoxUrl() || CONFIG.IBM_BOX_VERIFY_URL;
-    const sectorName = state.form.sector || 'your selected industry';
+    const sectorName = target.name;
     const verifyBlock = `<div class="note note--success" style="margin-top:1rem"><span class="note__icon">${stIcon('ok', 20)}</span><div class="note__body">
       <div class="note__title">Verify your submission in Box</div>
       After uploading, open Box and check inside the <strong>${esc(sectorName)}</strong> folder to confirm <strong><code>${esc(fileName)}</code></strong> appears.
@@ -3021,7 +3051,7 @@ async function addFiles(key, fileList) {
   }
   if (overLimit) toast({ kind: 'warning', title: `Exceeds ${CONFIG.MAX_BUNDLE_MB} MB bundle limit`, sub: 'Check the Heavy Media option below to upload large files directly to Box.' });
   if (skipped) toast({ kind: 'warning', title: `${skipped} ${skipped === 1 ? 'file was' : 'files were'} not added`, sub: `This story can hold ${cfg.max} ${cfg.max === 1 ? 'file' : 'files'} here.` });
-  drawUploader(key); onChange();
+  $$('[data-uploader]').forEach(u => drawUploader(u.dataset.uploader)); onChange();
 }
 
 // Small JPEG thumbnail (kept in the draft so previews survive a reload).
@@ -3102,7 +3132,7 @@ document.addEventListener('click', e => {
       const k = a.dataset.key; state.form[k] = state.form[k].filter(x => x.id !== a.dataset.id);
       const u = blobs.get(a.dataset.id); if (u) { URL.revokeObjectURL(u); blobs.delete(a.dataset.id); }
       localFiles.delete(a.dataset.id);
-      drawUploader(k); onChange(); break;
+      $$('[data-uploader]').forEach(el => drawUploader(el.dataset.uploader)); onChange(); break;
     }
     case 'preview': previewFile(a.dataset.key, a.dataset.id); break;
     case 'copy-box-ref':

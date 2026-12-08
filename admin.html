@@ -402,7 +402,7 @@ function filteredStories() {
     if (heavy === 'yes' && !d.assets?.hasHeavyMedia) return false;
     if (heavy === 'no' && d.assets?.hasHeavyMedia) return false;
     if (ql) {
-      const hay = [d.tag, d.id, d.story?.title, d.story?.summary, d.details?.submittedBy, d.details?.sector, d.details?.serviceLine, (d.impact?.people || []).join(' ')].join(' ').toLowerCase();
+      const hay = [d.tag, d.id, d.story?.title, d.story?.clientName, d.story?.summary, d.details?.submittedBy, d.details?.sector, d.details?.serviceLine, (d.impact?.people || []).join(' ')].join(' ').toLowerCase();
       if (!hay.includes(ql)) return false;
     }
     return true;
@@ -415,7 +415,7 @@ function exportCsv() {
   if (!rows.length) return;
   const cols = [
     'Tag', 'ID', 'SubmittedAt', 'Sector', 'ServiceLine', 'SubmittedBy', 'Email', 'ContentOwner',
-    'Theme', 'SubTheme', 'Market', 'ContentType', 'Title', 'Summary', 'Highlights', 'FullContent',
+    'Theme', 'SubTheme', 'Market', 'ClientName', 'ContentType', 'Title', 'Summary', 'Highlights', 'FullContent',
     'ClientContext', 'UniqueContribution', 'BusinessImpact', 'PeopleInvolved',
     'HasHeavyMedia', 'HeavyMediaTag', 'VisualFiles', 'ClientLogo',
     'FeaturedLeader', 'FeaturedName', 'FeaturedRole', 'FeaturedQuote',
@@ -427,7 +427,7 @@ function exportCsv() {
     lines.push([
       d.tag || d.id, d.id, d.submittedAt,
       d.details?.sector, d.details?.serviceLine, d.details?.submittedBy, d.details?.email, d.details?.owner,
-      d.story?.theme, d.story?.subTheme, d.story?.market, d.story?.contentType, d.story?.title, d.story?.summary, d.story?.highlights, d.story?.fullContent,
+      d.story?.theme, d.story?.subTheme, d.story?.market, d.story?.clientName || '', d.story?.contentType, d.story?.title, d.story?.summary, d.story?.highlights, d.story?.fullContent,
       d.impact?.clientContext, d.impact?.contribution, d.impact?.impact, (d.impact?.people || []).join('; '),
       d.assets?.hasHeavyMedia ? 'Yes' : 'No', d.assets?.heavyMediaTag || '',
       (d.assets?.visuals || []).map(x => x.name).join('; '), (d.assets?.logo || []).map(x => x.name).join('; '),
@@ -450,7 +450,7 @@ function exportReadableHtml() {
       <p class="lead">${esc(d.story?.summary)}</p>
       <dl>
         <dt>Submitted by</dt><dd>${esc(d.details?.submittedBy)} (${esc(d.details?.email)}) · Owner: ${esc(d.details?.owner)}</dd>
-        <dt>Market / Type</dt><dd>${esc(d.story?.market)} · ${esc(d.story?.contentType)}</dd>
+        <dt>Market / Client / Type</dt><dd>${esc(d.story?.market)} · ${esc(d.story?.clientName || '—')} · ${esc(d.story?.contentType)}</dd>
         <dt>Key highlights</dt><dd>${esc(d.story?.highlights)}</dd>
         ${d.story?.fullContent ? `<dt>Full story</dt><dd>${esc(d.story.fullContent)}</dd>` : ''}
         <dt>Client context</dt><dd>${esc(d.impact?.clientContext)}</dd>
@@ -507,7 +507,7 @@ function openStoryModal(key) {
         </dl></section>
         <section class="rv-sec"><h3>2. Story</h3><dl class="rv-dl">
           <dt>Theme</dt><dd>${esc(d.story?.theme)}${d.story?.subTheme ? ' · ' + esc(d.story.subTheme) : ''}</dd>
-          <dt>Market / Type</dt><dd>${esc(d.story?.market)} · ${esc(d.story?.contentType)}</dd>
+          <dt>Market / Client / Type</dt><dd>${esc(d.story?.market)} · ${esc(d.story?.clientName || '—')} · ${esc(d.story?.contentType)}</dd>
           <dt>Summary</dt><dd>${esc(d.story?.summary)}</dd>
           <dt>Key highlights</dt><dd>${esc(d.story?.highlights)}</dd>
           <dt>Full content</dt><dd>${esc(d.story?.fullContent || '—')}</dd>
@@ -636,17 +636,18 @@ function render() {
 
       <div class="table-wrap">
         <table>
-          <thead><tr><th>Tag</th><th>Title &amp; Theme</th><th>Sector / SL</th><th>Submitter</th><th>Review</th><th>Media</th><th></th></tr></thead>
+          <thead><tr><th>Tag</th><th>Title &amp; Theme</th><th>Client / Account</th><th>Sector / SL</th><th>Submitter</th><th>Review</th><th>Media</th><th></th></tr></thead>
           <tbody>${shown.length ? shown.map(({ key, data: d, media }) => `
             <tr>
               <td class="mono" style="font-size:.75rem;white-space:nowrap">${esc(d.tag || d.id)}</td>
               <td><div class="row-title">${esc(d.story?.title || 'Untitled')}</div><div class="row-sub">${esc(d.story?.theme || '')}${d.story?.market ? ' · ' + esc(d.story.market) : ''}</div></td>
+              <td>${esc(d.story?.clientName || '—')}</td>
               <td><div>${esc(d.details?.sector)}</div><div class="row-sub">${esc(d.details?.serviceLine)}</div></td>
               <td><div>${esc(d.details?.submittedBy)}</div><div class="row-sub">${esc(d.details?.email)}</div></td>
               <td>${reviewBadge(d.approval?.reviewed)}</td>
               <td>${media.size || (d.assets?.visuals?.length || 0)} file(s)${d.assets?.hasHeavyMedia ? '<div style="margin-top:.25rem"><span class="tag tag--purple">Heavy Media</span></div>' : ''}</td>
               <td><button class="btn btn--ghost btn--sm" data-open="${esc(key)}">View</button></td>
-            </tr>`).join('') : `<tr><td colspan="7" class="empty">No submissions match your current filters.</td></tr>`}
+            </tr>`).join('') : `<tr><td colspan="8" class="empty">No submissions match your current filters.</td></tr>`}
           </tbody>
         </table>
       </div>
