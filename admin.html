@@ -134,6 +134,8 @@ button, input, select { font: inherit; color: inherit; }
 
 /* Sector bars */
 .panel { background: var(--cds-layer-01); padding: 1.25rem; margin-top: 1.5rem; }
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(22rem, 1fr)); gap: 1rem; margin-top: 1.5rem; }
+.grid-2 .panel { margin-top: 0; }
 .panel__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; margin-bottom: 1rem; }
 .panel__head h2 { margin: 0; font-size: 1rem; font-weight: 600; }
 .sbars { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: .75rem 1.5rem; }
@@ -142,7 +144,7 @@ button, input, select { font: inherit; color: inherit; }
 .sbar__fill { height: 100%; background: var(--grad-accent); transition: width 300ms var(--ease-standard); }
 
 /* Toolbar & Filters */
-.toolbar { display: grid; grid-template-columns: minmax(14rem, 1.5fr) repeat(4, minmax(10rem, 1fr)); gap: .75rem; margin-top: 1.5rem; }
+.toolbar { display: grid; grid-template-columns: minmax(14rem, 1.5fr) repeat(5, minmax(9rem, 1fr)); gap: .75rem; margin-top: 1.5rem; }
 @media (max-width: 64rem) { .toolbar { grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); } }
 .input, .select { width: 100%; height: 2.5rem; padding: 0 .75rem; background: var(--cds-field-01); border: 0; border-bottom: 1px solid var(--cds-border-strong-01); color: var(--cds-text-primary); font-size: .875rem; }
 .input:focus, .select:focus { outline: 2px solid var(--cds-focus); outline-offset: -2px; }
@@ -233,8 +235,13 @@ const ICONS = {
   close: 'M8 8l16 16M24 8L8 24',
   doc: 'M25.7 9.3l-7-7A.9.9 0 0 0 18 2H8a2 2 0 0 0-2 2v24a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V10a.9.9 0 0 0-.3-.7zM18 4.4L23.6 10H18z',
   trash: 'M5 8h22M12 8V4h8v4M8 8l1 20h14l1-20',
+  launch: 'M26 18v8H6V6h8M18 5h9v9M27 5L15 17',
 };
 const icon = (n, sz = 16) => `<svg width="${sz}" height="${sz}" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="${ICONS[n] || ''}"/></svg>`;
+
+const ADMIN_CONFIG = {
+  BOX_FOLDER_URL: 'https://ibm.box.com/s/o7k3n817lqkk597rtwswgb3ixi3i9s8x',
+};
 
 // Salted SHA-256 of "<AUTH_SALT>:<lowercase_username>:<password>" (no plaintext credentials stored in HTML).
 // To rotate: compute sha256("yb26-salt:<username>:<new_password>") and replace AUTH_HASH below.
@@ -257,7 +264,7 @@ const state = {
   authed: sessionStorage.getItem(AUTH_SESSION_KEY) === AUTH_HASH,
   authError: '',
   stories: [], // { key, data, media: Map<filename, { url, type, size }> }
-  filters: { q: '', sector: '', theme: '', review: '', heavy: '' },
+  filters: { q: '', sector: '', serviceLine: '', theme: '', review: '', heavy: '' },
 };
 
 function toast(title, sub = '', kind = 'info') {
@@ -393,10 +400,11 @@ function upsertStory(data, media) {
 }
 
 function filteredStories() {
-  const { q, sector, theme, review, heavy } = state.filters;
+  const { q, sector, serviceLine, theme, review, heavy } = state.filters;
   const ql = q.trim().toLowerCase();
   return state.stories.filter(({ data: d }) => {
     if (sector && d.details?.sector !== sector) return false;
+    if (serviceLine && d.details?.serviceLine !== serviceLine) return false;
     if (theme && d.story?.theme !== theme) return false;
     if (review && d.approval?.reviewed !== review) return false;
     if (heavy === 'yes' && !d.assets?.hasHeavyMedia) return false;
@@ -570,9 +578,12 @@ function render() {
   const mediaCount = all.reduce((sum, s) => sum + (s.data.assets?.visuals?.length || 0), 0);
 
   const sectors = [...new Set(all.map(s => s.data.details?.sector).filter(Boolean))].sort();
+  const serviceLines = [...new Set(all.map(s => s.data.details?.serviceLine).filter(Boolean))].sort();
   const themes = [...new Set(all.map(s => s.data.story?.theme).filter(Boolean))].sort();
   const sectorCounts = sectors.map(sec => [sec, all.filter(s => s.data.details?.sector === sec).length]);
+  const slCounts = serviceLines.map(sl => [sl, all.filter(s => s.data.details?.serviceLine === sl).length]);
   const maxSec = Math.max(1, ...sectorCounts.map(x => x[1]));
+  const maxSl = Math.max(1, ...slCounts.map(x => x[1]));
 
   const reviewBadge = r => r === 'approved' ? '<span class="tag tag--green">Approved</span>'
     : r === 'pending' ? '<span class="tag tag--yellow">Pending</span>'
@@ -585,6 +596,7 @@ function render() {
         <h1>Collate &amp; Review <span class="grad-text">Submissions</span></h1>
       </div>
       <div class="hero-bar__actions">
+        <a class="btn btn--secondary" href="${esc(ADMIN_CONFIG.BOX_FOLDER_URL)}" target="_blank" rel="noopener noreferrer">${icon('launch', 16)}Open Box Folder</a>
         <button class="btn btn--primary" id="btn-csv" ${shown.length ? '' : 'disabled'}>${icon('download', 16)}Export CSV (${shown.length})</button>
         <button class="btn btn--tertiary" id="btn-html" ${shown.length ? '' : 'disabled'}>${icon('doc', 16)}Export Review Pack</button>
         ${all.length ? `<button class="btn btn--ghost" id="btn-clear">${icon('trash', 16)}Clear all</button>` : ''}
@@ -594,7 +606,7 @@ function render() {
     <div class="drop" id="dropzone">
       ${icon('upload', 36)}
       <div class="drop__title">Drop downloaded <code class="mono">YB26-*.zip</code> bundles (or a Box folder) here</div>
-      <div class="drop__sub">Runs 100% locally in your browser—nothing is uploaded. Supports individual story ZIPs, nested Box ZIPs, JSON files, or an entire folder.</div>
+      <div class="drop__sub">Runs 100% locally in your browser—nothing is uploaded. Download submissions from <strong>Open Box Folder</strong> above, then drop individual ZIPs, nested Box ZIPs, JSON files, or an entire folder here.</div>
       <div class="drop__btns">
         <label class="btn btn--secondary btn--sm">Select ZIP / JSON files<input type="file" id="pick-files" multiple accept=".zip,.json" hidden></label>
         <label class="btn btn--tertiary btn--sm">Select folder<input type="file" id="pick-folder" webkitdirectory directory multiple hidden></label>
@@ -609,17 +621,27 @@ function render() {
         <div class="kpi"><p class="eyebrow">Visual assets</p><div class="kpi__val">${mediaCount}</div><div class="kpi__sub">Logged across loaded stories</div></div>
       </div>
 
-      <section class="panel">
-        <div class="panel__head"><h2>Stories by Sector</h2><span class="muted" style="font-size:.75rem">${sectors.length} active sectors</span></div>
-        <div class="sbars">${sectorCounts.map(([sec, cnt]) => `
-          <div><div class="sbar__top"><span>${esc(sec)}</span><strong>${cnt}</strong></div>
-            <div class="sbar__track"><div class="sbar__fill" style="width:${(cnt / maxSec * 100).toFixed(1)}%"></div></div></div>`).join('')}
-        </div>
-      </section>
+      <div class="grid-2">
+        <section class="panel">
+          <div class="panel__head"><h2>Stories by Sector</h2><span class="muted" style="font-size:.75rem">${sectors.length} active sectors</span></div>
+          <div class="sbars">${sectorCounts.map(([sec, cnt]) => `
+            <div><div class="sbar__top"><span>${esc(sec)}</span><strong>${cnt}</strong></div>
+              <div class="sbar__track"><div class="sbar__fill" style="width:${(cnt / maxSec * 100).toFixed(1)}%"></div></div></div>`).join('')}
+          </div>
+        </section>
+        <section class="panel">
+          <div class="panel__head"><h2>Stories by Service Line</h2><span class="muted" style="font-size:.75rem">${serviceLines.length} active service lines</span></div>
+          <div class="sbars">${slCounts.map(([sl, cnt]) => `
+            <div><div class="sbar__top"><span>${esc(sl)}</span><strong>${cnt}</strong></div>
+              <div class="sbar__track"><div class="sbar__fill" style="width:${(cnt / maxSl * 100).toFixed(1)}%"></div></div></div>`).join('')}
+          </div>
+        </section>
+      </div>
 
       <div class="toolbar">
-        <input class="input" id="f-q" type="search" placeholder="Search title, tag, submitter, people…" value="${esc(state.filters.q)}">
+        <input class="input" id="f-q" type="search" placeholder="Search title, client, tag, submitter…" value="${esc(state.filters.q)}">
         <select class="select" id="f-sector"><option value="">All sectors</option>${sectors.map(s => `<option ${state.filters.sector === s ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select>
+        <select class="select" id="f-sl"><option value="">All service lines</option>${serviceLines.map(s => `<option ${state.filters.serviceLine === s ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select>
         <select class="select" id="f-theme"><option value="">All themes</option>${themes.map(t => `<option ${state.filters.theme === t ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select>
         <select class="select" id="f-review">
           <option value="">All review statuses</option>
@@ -706,7 +728,7 @@ document.addEventListener('click', e => {
 });
 
 document.addEventListener('input', e => {
-  const map = { 'f-q': 'q', 'f-sector': 'sector', 'f-theme': 'theme', 'f-review': 'review', 'f-heavy': 'heavy' };
+  const map = { 'f-q': 'q', 'f-sector': 'sector', 'f-sl': 'serviceLine', 'f-theme': 'theme', 'f-review': 'review', 'f-heavy': 'heavy' };
   const k = map[e.target.id];
   if (!k) return;
   state.filters[k] = e.target.value;

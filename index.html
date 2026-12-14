@@ -2837,15 +2837,15 @@ function buildSubmissionPayload() {
     assets: {
       hasHeavyMedia: Boolean(f.hasHeavyMedia),
       heavyMediaTag: f.hasHeavyMedia ? tag : '',
-      visuals: uploaded(f.assets).map(x => ({ name: x.name, size: x.size, type: x.type })),
-      logo: uploaded(f.logo).map(x => ({ name: x.name, size: x.size, type: x.type })),
+      visuals: uploaded(f.assets).map(x => ({ name: `${tag}_${x.name}`, originalName: x.name, size: x.size, type: x.type })),
+      logo: uploaded(f.logo).map(x => ({ name: `${tag}_${x.name}`, originalName: x.name, size: x.size, type: x.type })),
     },
     people: {
       featured: f.featured,
       name: f.fpName || '',
       role: f.fpRole || '',
       quote: f.fpQuote || '',
-      photo: uploaded(f.fpPhoto).map(x => ({ name: x.name, size: x.size, type: x.type })),
+      photo: uploaded(f.fpPhoto).map(x => ({ name: `${tag}_${x.name}`, originalName: x.name, size: x.size, type: x.type })),
     },
     approval: {
       reviewed: f.reviewed,
@@ -2924,7 +2924,7 @@ async function downloadSubmissionBundle() {
       const f = localFiles.get(item.id);
       if (!f) { missingBinary = true; continue; }
       totalBytes += f.size;
-      media.push({ path: `${tag}/${folder}/${item.name}`, file: f });
+      media.push({ path: `${tag}/${folder}/${tag}_${item.name}`, file: f });
     }
   }
   if (missingBinary || totalBytes > CONFIG.MAX_BUNDLE_MB * 1024 * 1024) {
