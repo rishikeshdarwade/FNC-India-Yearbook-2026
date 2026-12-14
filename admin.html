@@ -209,8 +209,10 @@ tbody tr:hover { background: var(--cds-layer-hover-01); }
   <header class="hdr">
     <div class="hdr__name"><span>IBM</span> Yearbook <span>FNC India · 2026</span></div>
     <span class="hdr__badge">Admin Collation</span>
+    <button class="btn btn--ghost btn--sm" id="help-link" style="color:#c6c6c6">How to use</button>
     <div class="hdr__right">
       <button class="btn btn--ghost btn--sm" id="logout-btn" hidden style="color:#f4f4f4">Sign out</button>
+      <button class="hdr__btn" id="help-btn" aria-label="How to use Admin Portal" title="How to use Admin Portal"></button>
       <button class="hdr__btn" id="theme-btn" aria-label="Toggle theme" title="Switch theme"></button>
     </div>
   </header>
@@ -236,6 +238,7 @@ const ICONS = {
   doc: 'M25.7 9.3l-7-7A.9.9 0 0 0 18 2H8a2 2 0 0 0-2 2v24a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V10a.9.9 0 0 0-.3-.7zM18 4.4L23.6 10H18z',
   trash: 'M5 8h22M12 8V4h8v4M8 8l1 20h14l1-20',
   launch: 'M26 18v8H6V6h8M18 5h9v9M27 5L15 17',
+  info: 'M16 3a13 13 0 1 0 0 26 13 13 0 0 0 0-26zM16 14v9M16 9v2',
 };
 const icon = (n, sz = 16) => `<svg width="${sz}" height="${sz}" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="${ICONS[n] || ''}"/></svg>`;
 
@@ -490,6 +493,43 @@ function triggerDownload(blob, name) {
   setTimeout(() => URL.revokeObjectURL(u), 1500);
 }
 
+function openHelpModal() {
+  $('#modal-root').innerHTML = `<div class="modal" id="modal-bg" role="presentation">
+    <div class="modal__box" role="dialog" aria-modal="true" aria-label="How to use the Admin Collation Portal">
+      <div class="modal__head">
+        <div><p class="eyebrow">Admin &amp; SPOC Guide</p><h2>How to use the Admin Collation Portal</h2></div>
+        <button class="modal__x" id="modal-close" aria-label="Close">${icon('close', 20)}</button>
+      </div>
+      <div class="modal__body" style="font-size:.875rem;line-height:1.55">
+        <div style="background:var(--cds-layer-02);border-left:3px solid var(--accent-blue);padding:.875rem 1rem">
+          <strong>100% Local &amp; Private:</strong> Everything runs inside your browser. No files or story data are uploaded to any server.
+        </div>
+        <section class="rv-sec"><h3>1. Get Submission Bundles from Box</h3>
+          <ol style="margin:0 0 0 1.25rem;display:grid;gap:.35rem;color:var(--cds-text-secondary)">
+            <li>Sign in with your Admin credentials.</li>
+            <li>Click <strong>Open Box Folder</strong> in the top bar to open the Yearbook Box folders.</li>
+            <li>Download the <code class="mono">YB26-*.zip</code> files (individually or as a Box batch ZIP) for your Sector / Service Line.</li>
+            <li><em>Tip:</em> If you use <strong>Box Drive</strong> on your laptop, you can skip downloading and pick the synced Box folder directly via <strong>Select folder</strong>.</li>
+          </ol>
+        </section>
+        <section class="rv-sec"><h3>2. Load &amp; Match Heavy Media</h3>
+          <ol style="margin:0 0 0 1.25rem;display:grid;gap:.35rem;color:var(--cds-text-secondary)">
+            <li>Drag and drop your <code class="mono">.zip</code> files, nested Box batch <code class="mono">.zip</code>, <code class="mono">.json</code> files, or an entire folder onto the dropzone.</li>
+            <li>If any story shows a purple <strong>Heavy Media</strong> badge, download the tagged file(s) from <code class="mono">02_Heavy_Media</code> and drop them onto the same dropzone — they are automatically matched to the story by their <code class="mono">YB26-...</code> tag prefix.</li>
+          </ol>
+        </section>
+        <section class="rv-sec"><h3>3. Filter, Review &amp; Export</h3>
+          <ul style="margin:0 0 0 1.25rem;display:grid;gap:.35rem;color:var(--cds-text-secondary)">
+            <li>Use the top charts (<strong>By Sector</strong> &amp; <strong>By Service Line</strong>) and filter dropdowns (<strong>Search</strong>, <strong>Sector</strong>, <strong>Service Line</strong>, <strong>Theme</strong>, <strong>Review Status</strong>, <strong>Heavy Media</strong>) to slice submissions.</li>
+            <li>Click <strong>View</strong> on any row to read all 6 sections and preview or save extracted images/videos.</li>
+            <li>Click <strong>Export CSV</strong> for an Excel-ready tracker, or <strong>Export Review Pack</strong> for a printable HTML/PDF review document.</li>
+          </ul>
+        </section>
+      </div>
+    </div>
+  </div>`;
+}
+
 /* Story Modal */
 function openStoryModal(key) {
   const item = state.stories.find(s => s.key === key); if (!item) return;
@@ -546,6 +586,7 @@ function openStoryModal(key) {
 /* Render */
 function render() {
   $('#theme-btn').innerHTML = icon(state.theme === 'g100' ? 'sun' : 'moon', 20);
+  const helpBtn = $('#help-btn'); if (helpBtn) helpBtn.innerHTML = icon('info', 20);
   const logoutBtn = $('#logout-btn');
   if (logoutBtn) logoutBtn.hidden = !state.authed;
 
@@ -711,10 +752,12 @@ document.addEventListener('click', e => {
     render();
     return;
   }
+  if (e.target.closest('#help-btn') || e.target.closest('#help-link')) { openHelpModal(); return; }
   if (e.target.id === 'theme-btn' || e.target.closest('#theme-btn')) {
     state.theme = state.theme === 'g100' ? 'white' : 'g100';
     document.documentElement.dataset.carbonTheme = state.theme;
     $('#theme-btn').innerHTML = icon(state.theme === 'g100' ? 'sun' : 'moon', 20);
+  const helpBtn = $('#help-btn'); if (helpBtn) helpBtn.innerHTML = icon('info', 20);
   }
   if (e.target.closest('#btn-csv')) exportCsv();
   if (e.target.closest('#btn-html')) exportReadableHtml();
