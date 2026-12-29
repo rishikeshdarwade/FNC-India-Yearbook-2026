@@ -1358,6 +1358,21 @@ textarea.input { height: auto; min-height: 6rem; padding: .6875rem 1rem; resize:
 /* 51. A redraw within a step leaves the header icon where it is: no second entrance. */
 .step__picto.is-still { animation: none; }
 
+/* 52. FAQ page */
+.faq-wrap { grid-column: 1 / -1; display: grid; gap: var(--cds-spacing-07); padding-block: var(--cds-spacing-07) var(--cds-spacing-09); }
+@media (min-width: 66rem) { .faq-wrap { grid-column: 1 / span 9; } }
+.faq-cat__title { font-size: 1.25rem; font-weight: 400; margin: 0 0 var(--cds-spacing-04); color: var(--cds-text-primary); }
+.faq-list { border-top: 1px solid var(--cds-border-subtle-01); }
+.faq-item { border-bottom: 1px solid var(--cds-border-subtle-01); }
+.faq-item summary { list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem .75rem; cursor: pointer; font-weight: 600; color: var(--cds-text-primary); transition: background-color var(--cds-duration-fast-01); }
+.faq-item summary::-webkit-details-marker { display: none; }
+.faq-item summary:hover { background: var(--cds-background-hover); }
+.faq-item summary:focus-visible { outline: 2px solid var(--cds-focus); outline-offset: -2px; }
+.faq-item summary .icon { flex: 0 0 auto; color: var(--cds-icon-secondary); transition: transform var(--cds-duration-fast-02) var(--ease-standard); }
+.faq-item[open] summary .icon { transform: rotate(180deg); }
+.faq-item__body { padding: 0 .75rem 1.25rem; color: var(--cds-text-secondary); font-size: .875rem; line-height: 1.6; display: grid; gap: .5rem; }
+.faq-item__body ul { margin: 0 0 0 1.25rem; display: grid; gap: .3rem; }
+
 </style>
 </head>
 <body>
@@ -1992,10 +2007,11 @@ function growBars(root = document) {
 
 /* 6. Shell ================================================================= */
 
-const NAV = [['overview', 'Overview', null], ['submit', '', null]];
+const NAV = [['overview', 'Overview', null], ['submit', '', null], ['faq', 'FAQ', null]];
 const navLinks = () => NAV.map(([view, label, target]) => {
   const current = !target && ui.view === view;
-  return `<a href="#/${view === 'submit' ? 'submit' : ''}" ${target ? `data-action="goto" data-target="${target}"` : ''} ${current ? 'aria-current="page"' : ''}>${view === 'submit' ? storyLabel() : label}</a>`;
+  const href = view === 'submit' ? '#/submit' : view === 'faq' ? '#/faq' : '#/';
+  return `<a href="${href}" ${target ? `data-action="goto" data-target="${target}"` : ''} ${current ? 'aria-current="page"' : ''}>${view === 'submit' ? storyLabel() : label}</a>`;
 }).join('') + `<a href="#help" data-action="help">How to submit</a>`;
 
 function renderHeader() {
@@ -2005,6 +2021,7 @@ function renderHeader() {
     <a class="hdr__name" href="#/"><span>IBM</span> Yearbook <span class="hdr__edition">FNC India · 2026</span></a>
     <nav class="hdr__nav" aria-label="Primary">${navLinks()}</nav>
     <div class="hdr__global">
+      <a class="btn btn--tertiary btn--sm" href="./edit.html" target="_blank" rel="noopener noreferrer" style="margin-right:.5rem">Edit Portal ${icon('launch', 14)}</a>
       <button class="hdr__action" data-action="help" aria-label="How to submit" title="How to submit">${icon('info', 20)}</button>
       <button class="hdr__action" data-action="theme" aria-label="Switch to ${dark ? 'light' : 'dark'} theme" title="Switch to ${dark ? 'light' : 'dark'} theme">${icon(dark ? 'sun' : 'moon', 20)}</button>
     </div>`;
@@ -2478,6 +2495,115 @@ function renderOverview() {
   countUp(); growBars(); initHeroFx();
   if (ui.celebrate) { ui.celebrate = false; confetti(); const h = $('#hero-title'); if (h) h.focus({ preventScroll: true }); }
   if (ui.pendingScroll) { const id = ui.pendingScroll; ui.pendingScroll = null; setTimeout(() => scrollToSection(id), 60); }
+}
+
+function renderFaq() {
+  const cats = [
+    {
+      title: 'Submitting & Box uploads',
+      items: [
+        {
+          q: 'Should I submit a draft or wait until my story is approved?',
+          a: `<p>Please use this portal <strong>only for final, approved submissions</strong>. Submitting unapproved drafts creates duplicate <code class="mono">.zip</code> bundles and manual edit requests, so get your story reviewed and approved by your SPOC / practice lead before submitting.</p>`,
+        },
+        {
+          q: 'What should I upload to 01_Story_Submissions in IBM Box?',
+          a: `<p>Upload <strong>only the single <code class="mono">.zip</code> bundle</strong> downloaded at the end of the portal (<code class="mono">YB26-XXXX-XXXX_Client_YourName.zip</code>). Upload it <strong>as-is without extracting it</strong>—do not upload individual <code class="mono">.json</code>, <code class="mono">.pptx</code>, <code class="mono">.pdf</code>, or screenshot files directly into <code class="mono">01_Story_Submissions</code>.</p>`,
+        },
+        {
+          q: `Where do PPTX, PDF, videos, or files larger than ${CONFIG.MAX_BUNDLE_MB} MB go?`,
+          a: `<p>Any files other than the Visual Assets included in your portal bundle—such as <strong>PPTX decks, PDFs, large videos, or extra documents</strong>—must be uploaded to the <strong>Heavy Media</strong> Box folder (in Step 4), not <code class="mono">01_Story_Submissions</code>.</p>`,
+        },
+        {
+          q: 'How are Heavy Media files linked to my story?',
+          a: `<p>Before uploading to Heavy Media, <strong>rename/prefix every file with your exact story tag</strong> shown in Step 4 (for example, <code class="mono">YB26-XXXX-XXXX_Client_YourName_video.mp4</code>) and paste the same tag into the Box <strong>File description</strong>. Heavy Media files uploaded without the correct tag prefix cannot be matched to a story and will be discarded.</p>`,
+        },
+        {
+          q: 'I uploaded my >200 MB file to Heavy Media in Box — why does Step 4 (Visual assets) still show "Not started"?',
+          a: `<p>Once Box confirms your Heavy Media upload succeeded, your large file is safely stored with its tag. To mark the <strong>Visual assets</strong> section as completed in the portal, upload at least one supporting image/file into <strong>Supporting visuals</strong> in Step 4.</p>`,
+        },
+        {
+          q: 'How can I verify that my submission went through?',
+          a: `<p>After uploading your <code class="mono">.zip</code> in the submit modal, click <strong>Verify upload in &lt;Selected Sector / Service Line&gt; folder</strong> (or <strong>Check submission in Box</strong> on the confirmation screen) to confirm your <code class="mono">.zip</code> appears in the Box folder.</p>`,
+        },
+      ],
+    },
+    {
+      title: 'Drafts, saving & editing',
+      items: [
+        {
+          q: 'How does auto-save work, and where do I find my saved draft?',
+          a: `<p>This portal is a lightweight serverless application with no central database or login. Your progress auto-saves in your browser's local storage (<code class="mono">localStorage</code>). To resume, reopen the portal on the <strong>same browser and device</strong> and click <strong>Continue your story</strong>.</p>`,
+        },
+        {
+          q: 'When does my local draft get removed?',
+          a: `<p>Your in-portal draft stays in your browser until you click <strong>Submit another story</strong> to start a fresh form, or if you clear your browser's site data / use Incognito mode.</p>`,
+        },
+        {
+          q: 'Can I work on multiple stories at the same time in the portal?',
+          a: `<p>The portal holds one active story draft at a time in your browser's local storage. Complete and submit your current story before clicking <strong>Submit another story</strong> to begin the next one.</p>`,
+        },
+        {
+          q: 'Can I edit a story after submitting it to Box?',
+          a: `<p>Once you upload to Box and click <strong>I've uploaded to Box — finish</strong>, the submission becomes read-only in the portal and cannot be edited directly:</p>
+          <ul>
+            <li><strong>Minor edits / clarifications:</strong> Share the updates with your Sector / Service Line SPOC so they can be incorporated directly in Box.</li>
+            <li><strong>Major edits:</strong> Click <strong>Submit another story</strong> to submit a fresh, updated <code class="mono">.zip</code> bundle, and inform your SPOC (with the new Submission Tag) to consider the latest submission.</li>
+          </ul>`,
+        },
+      ],
+    },
+    {
+      title: 'Browser & access troubleshooting',
+      items: [
+        {
+          q: 'Why does the embedded Box uploader ask to "Allow cookie usage / storage access"?',
+          a: `<p>Modern browsers block third-party cookies inside embedded frames by default. Click <strong>Allow</strong> when prompted for <code class="mono">ibm.ent.box.com</code>, or use the <strong>Open in new tab</strong> button to upload directly in Box.</p>`,
+        },
+        {
+          q: 'What if the Heavy Media Box link says "This page is unavailable or no longer accepting submissions"?',
+          a: `<p>First, go back to <strong>Step 1 — Submission details</strong> and make sure either a <strong>Sector</strong> or a <strong>Service Line</strong> is selected (the Heavy Media Box folder is routed based on that selection). If one is selected and the link still shows unavailable, contact your Sector / Service Line SPOC so they can verify or refresh the Box File Request link.</p>`,
+        },
+        {
+          q: 'Will the portal close automatically when the countdown reaches 0 days?',
+          a: `<p>The countdown banner tracks the target submission window. If your team needs an extension or encounters a closed Box link, please reach out to your Sector / Service Line SPOC.</p>`,
+        },
+      ],
+    },
+    {
+      title: 'For SPOCs & reviewers',
+      items: [
+        {
+          q: 'How can SPOCs view all submissions for their Sector or Service Line?',
+          a: `<p>SPOCs can use the <strong>Admin Collation Portal</strong> (<code class="mono">admin.html</code>) and follow its built-in <strong>How To</strong> guide to load the Box folder <code class="mono">.zip</code> and view or filter submissions by Sector, Service Line, and account. Reach out to the portal admin if you need access credentials.</p>`,
+        },
+        {
+          q: 'How do SPOCs update a story from "Not Reviewed" to "Approved" after submission?',
+          a: `<p>Contributors upload through an upload-only Box File Request, so they cannot edit a submitted <code class="mono">.zip</code> in the portal. SPOCs or admins with Box folder write access can update the approval status directly in Box (or record it during collation) without asking the contributor to resubmit. Going forward, please advise teams to submit only after final approval.</p>`,
+        },
+      ],
+    },
+  ];
+  $('#main').innerHTML = `<div class="view">
+    <header class="flow__head"><div class="grid"><div style="grid-column:1 / -1">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="#/">Overview</a><span>/</span><span>FAQ</span></nav>
+      <div class="flow__titlerow"><h1 class="flow__title">Frequently asked questions</h1>
+        <a class="btn btn--primary" href="#/submit">${storyLabel()}${icon('arrowRight', 16, 'icon--fwd')}</a></div>
+    </div></div></header>
+    <div class="grid"><div class="faq-wrap">
+      <div class="note"><span class="note__icon">${stIcon('current', 20)}</span><div class="note__body">
+        <div class="note__title">Need a step-by-step walkthrough?</div>
+        Click <a href="#help" data-action="help">How to submit</a> in the top bar for screenshots of every step, or reach out to your Sector / Service Line SPOC before submitting if you have questions.
+      </div></div>
+      ${cats.map(c => `<section aria-label="${esc(c.title)}">
+        <h2 class="faq-cat__title">${esc(c.title)}</h2>
+        <div class="faq-list">${c.items.map((it, i) => `<details class="faq-item"${i === 0 && c === cats[0] ? ' open' : ''}>
+          <summary><span>${esc(it.q)}</span>${icon('chevronDown', 16)}</summary>
+          <div class="faq-item__body">${it.a}</div>
+        </details>`).join('')}</div>
+      </section>`).join('')}
+    </div></div>
+  </div>`;
 }
 function scrollToSection(id) {
   const el = document.getElementById(id);
@@ -3103,7 +3229,7 @@ document.addEventListener('click', e => {
     if (navLink) {
       e.preventDefault();
       const h = navLink.getAttribute('href').replace(/^#\/?/, '');
-      navigateTo(h.startsWith('submit') ? 'submit' : 'overview');
+      navigateTo(h.startsWith('submit') ? 'submit' : h.startsWith('faq') ? 'faq' : 'overview');
     }
     return;
   }
@@ -3212,17 +3338,17 @@ document.addEventListener('drop', e => {
 });
 
 function navigateTo(view) {
-  ui.view = view === 'submit' ? 'submit' : 'overview';
+  ui.view = view === 'submit' ? 'submit' : view === 'faq' ? 'faq' : 'overview';
   $('#sidenav').hidden = true; renderHeader();
   if (fxStop) { fxStop(); fxStop = null; }
-  if (ui.view === 'submit') renderSubmit(); else renderOverview();
+  if (ui.view === 'submit') renderSubmit(); else if (ui.view === 'faq') renderFaq(); else renderOverview();
   if (!ui.pendingScroll) window.scrollTo(0, 0);
-  try { history.replaceState(null, '', ui.view === 'submit' ? '#/submit' : '#/'); } catch (e) {}
+  try { history.replaceState(null, '', ui.view === 'submit' ? '#/submit' : ui.view === 'faq' ? '#/faq' : '#/'); } catch (e) {}
 }
 
 function route() {
   const h = location.hash.replace(/^#\/?/, '');
-  navigateTo(h.startsWith('submit') ? 'submit' : 'overview');
+  navigateTo(h.startsWith('submit') ? 'submit' : h.startsWith('faq') ? 'faq' : 'overview');
 }
 window.addEventListener('hashchange', route);
 

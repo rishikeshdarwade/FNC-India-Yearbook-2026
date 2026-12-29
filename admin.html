@@ -346,12 +346,11 @@ async function ingestFiles(fileList) {
     const entries = await readZipEntries(buf);
     const jsons = entries.filter(e => e.name.toLowerCase().endsWith('.json'));
     const innerZips = entries.filter(e => e.name.toLowerCase().endsWith('.zip'));
-    if (innerZips.length && !jsons.length) {
+    if (innerZips.length) {
       for (const iz of innerZips) {
         nestedZips++;
         await processZipBuffer(iz.data.slice().buffer, iz.name);
       }
-      return;
     }
     if (!jsons.length) return;
     const dec = new TextDecoder('utf-8');

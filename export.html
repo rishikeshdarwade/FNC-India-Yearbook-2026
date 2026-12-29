@@ -1,0 +1,608 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FNC India Yearbook 2026 · PDF Export</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%230f62fe'/%3E%3Cstop offset='1' stop-color='%238a3ffc'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='4' fill='url(%23g)'/%3E%3Ctext x='16' y='21.5' text-anchor='middle' font-family='IBM Plex Sans,Segoe UI,Arial,sans-serif' font-size='15' font-weight='600' fill='%23ffffff'%3E26%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #161616; --layer1: #262626; --layer2: #393939; --hover: #353535;
+      --border: #393939; --border-strong: #525252;
+      --text: #f4f4f4; --text-2: #c6c6c6; --text-3: #8d8d8d;
+      --blue: #0f62fe; --blue-h: #0353e9; --blue-l: #78a9ff;
+      --purple: #be95ff; --teal: #08bdba; --green: #42be65; --yellow: #f1c21b; --red: #fa4d56;
+      --sans: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+      --mono: 'IBM Plex Mono', ui-monospace, Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: var(--sans); background: var(--bg); color: var(--text); line-height: 1.5; -webkit-font-smoothing: antialiased; }
+    a { color: var(--blue-l); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .mono { font-family: var(--mono); }
+
+    .hdr { position: sticky; top: 0; z-index: 20; height: 3rem; display: flex; align-items: center; justify-content: space-between; padding: 0 1.25rem; background: #161616; border-bottom: 1px solid var(--border); }
+    .hdr__brand { display: flex; align-items: center; gap: .625rem; font-size: .875rem; font-weight: 600; color: var(--text); }
+    .hdr__brand span { color: var(--text-3); font-weight: 400; }
+    .hdr__nav { display: flex; align-items: center; gap: .75rem; font-size: .8125rem; }
+
+    .wrap { max-width: 78rem; margin: 0 auto; padding: 1.5rem 1.25rem 3rem; display: grid; gap: 1.5rem; }
+    .hero { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1rem; padding-bottom: 1.25rem; border-bottom: 1px solid var(--border); }
+    .eyebrow { margin: 0 0 .25rem; font-size: .75rem; letter-spacing: .32px; text-transform: uppercase; color: var(--blue-l); }
+    h1 { margin: 0; font-size: 1.875rem; font-weight: 300; line-height: 1.2; }
+    .grad { background: linear-gradient(90deg, #78a9ff, #be95ff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .actions { display: flex; flex-wrap: wrap; gap: .625rem; align-items: center; }
+
+    .btn { display: inline-flex; align-items: center; gap: .5rem; min-height: 2.5rem; padding: 0 1rem; border: 1px solid transparent; font: 500 .875rem/1 var(--sans); cursor: pointer; background: none; color: var(--text); transition: background-color .12s, border-color .12s; }
+    .btn--sm { min-height: 2rem; padding: 0 .75rem; font-size: .8125rem; }
+    .btn--primary { background: var(--blue); color: #fff; }
+    .btn--primary:hover:not(:disabled) { background: var(--blue-h); }
+    .btn--secondary { background: var(--layer2); color: #fff; }
+    .btn--secondary:hover:not(:disabled) { background: #4c4c4c; }
+    .btn--tertiary { border-color: var(--blue-l); color: var(--blue-l); }
+    .btn--tertiary:hover:not(:disabled) { background: rgba(15, 98, 254, .18); }
+    .btn--ghost { color: var(--text-2); }
+    .btn--ghost:hover:not(:disabled) { background: var(--hover); color: var(--text); }
+    .btn:disabled { opacity: .45; cursor: not-allowed; }
+
+    .drop { border: 1px dashed var(--border-strong); background: var(--layer1); padding: 2rem 1.25rem; text-align: center; display: grid; gap: .625rem; justify-items: center; transition: border-color .15s, background-color .15s; }
+    .drop.is-over { border-color: var(--blue-l); background: rgba(15, 98, 254, .1); }
+    .drop__title { font-size: 1rem; font-weight: 500; }
+    .drop__sub { max-width: 44rem; font-size: .8125rem; color: var(--text-2); }
+    .drop__btns { display: flex; flex-wrap: wrap; gap: .625rem; margin-top: .375rem; }
+
+    .toolbar { display: flex; flex-wrap: wrap; gap: .75rem 1.25rem; align-items: center; justify-content: space-between; background: var(--layer1); border: 1px solid var(--border); padding: .875rem 1rem; }
+    .toolbar__filters { display: flex; flex-wrap: wrap; gap: .625rem; align-items: center; flex: 1; }
+    .input, .select { height: 2.25rem; padding: 0 .75rem; background: var(--bg); color: var(--text); border: 1px solid var(--border-strong); font: 400 .8125rem/1 var(--sans); min-width: 11rem; }
+    .input:focus, .select:focus { outline: 2px solid var(--blue-l); outline-offset: -2px; }
+    .chk { display: inline-flex; align-items: center; gap: .45rem; font-size: .8125rem; color: var(--text-2); cursor: pointer; user-select: none; }
+    .chk input { accent-color: var(--blue); width: 1rem; height: 1rem; }
+
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: .75rem; }
+    .stat { background: var(--layer1); border: 1px solid var(--border); border-left: 3px solid var(--blue); padding: .875rem 1rem; }
+    .stat__val { font-size: 1.75rem; font-weight: 300; line-height: 1.15; margin-top: .2rem; }
+    .stat__sub { font-size: .75rem; color: var(--text-3); margin-top: .2rem; }
+
+    .groups { display: grid; gap: .875rem; }
+    .grp { background: var(--layer1); border: 1px solid var(--border); }
+    .grp__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 1rem; padding: .875rem 1rem; border-bottom: 1px solid var(--border); }
+    .grp__title { display: flex; flex-wrap: wrap; align-items: center; gap: .625rem; }
+    .grp__name { font-size: 1.0625rem; font-weight: 600; }
+    .tag { display: inline-flex; align-items: center; padding: .15rem .5rem; font-size: .75rem; font-weight: 500; border-radius: 2px; background: var(--layer2); color: var(--text-2); }
+    .tag--account { background: rgba(15, 98, 254, .22); color: #a6c8ff; }
+    .tag--sector { background: rgba(190, 149, 255, .2); color: #d4bbff; }
+    .tag--ok { background: rgba(66, 190, 101, .2); color: #6fdc8c; }
+    .tag--warn { background: rgba(241, 194, 27, .2); color: #f1c21b; }
+
+    .grp__list { display: grid; }
+    .srow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .35rem 1rem; align-items: center; padding: .75rem 1rem; border-bottom: 1px solid var(--border); }
+    .srow:last-child { border-bottom: 0; }
+    .srow__title { font-weight: 500; font-size: .9375rem; }
+    .srow__meta { display: flex; flex-wrap: wrap; gap: .4rem .875rem; font-size: .75rem; color: var(--text-3); }
+
+    .toasts { position: fixed; right: 1rem; bottom: 1rem; z-index: 60; display: grid; gap: .5rem; max-width: 24rem; }
+    .toast { background: var(--layer1); border: 1px solid var(--border-strong); border-left: 3px solid var(--blue); padding: .75rem 1rem; box-shadow: 0 8px 24px rgba(0, 0, 0, .45); font-size: .8125rem; }
+    .toast--success { border-left-color: var(--green); }
+    .toast--warn { border-left-color: var(--yellow); }
+    .toast__t { font-weight: 600; }
+    .toast__s { color: var(--text-2); margin-top: .15rem; }
+  </style>
+</head>
+<body>
+  <header class="hdr">
+    <div class="hdr__brand">IBM Yearbook <span>FNC India · 2026 · PDF Export</span></div>
+    <nav class="hdr__nav">
+      <a href="./admin.html">Admin Collation</a>
+      <a href="./index.html">Submission Portal</a>
+    </nav>
+  </header>
+
+  <main class="wrap" id="app"></main>
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script>
+(() => {
+'use strict';
+
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+const state = {
+  stories: new Map(), // key -> { key, data, media: [{ name, folder, url, type }] }
+  q: '',
+  kindFilter: 'all',
+  sectorFilter: 'all',
+  includeImages: true,
+  pageBreakPerStory: true,
+};
+
+function toast(title, sub = '', kind = 'info') {
+  const el = document.createElement('div');
+  el.className = `toast ${kind === 'success' ? 'toast--success' : kind === 'warn' ? 'toast--warn' : ''}`;
+  el.innerHTML = `<div class="toast__t">${esc(title)}</div>${sub ? `<div class="toast__s">${esc(sub)}</div>` : ''}`;
+  $('#toasts').prepend(el);
+  setTimeout(() => el.remove(), 4500);
+}
+
+/* ZIP reader (same pure-JS unpacker as admin.html) */
+async function inflateRaw(u8) {
+  if (typeof DecompressionStream === 'undefined') throw new Error('Browser does not support DecompressionStream');
+  const ds = new DecompressionStream('deflate-raw');
+  const writer = ds.writable.getWriter();
+  writer.write(u8);
+  writer.close();
+  const ab = await new Response(ds.readable).arrayBuffer();
+  return new Uint8Array(ab);
+}
+
+async function readZipEntries(arrayBuffer) {
+  const bytes = new Uint8Array(arrayBuffer);
+  const view = new DataView(arrayBuffer);
+  let eocd = -1;
+  for (let i = bytes.length - 22; i >= Math.max(0, bytes.length - 65558); i--) {
+    if (view.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+  }
+  if (eocd < 0) throw new Error('Invalid ZIP file');
+  const cdSize = view.getUint32(eocd + 12, true);
+  const cdOffset = view.getUint32(eocd + 16, true);
+  const dec = new TextDecoder();
+  const entries = [];
+  let p = cdOffset;
+  while (p < cdOffset + cdSize) {
+    if (view.getUint32(p, true) !== 0x02014b50) break;
+    const method = view.getUint16(p + 10, true);
+    const compSize = view.getUint32(p + 20, true);
+    const nameLen = view.getUint16(p + 28, true);
+    const extraLen = view.getUint16(p + 30, true);
+    const commentLen = view.getUint16(p + 32, true);
+    const localOff = view.getUint32(p + 42, true);
+    const name = dec.decode(bytes.subarray(p + 46, p + 46 + nameLen));
+    p += 46 + nameLen + extraLen + commentLen;
+    if (name.endsWith('/')) continue;
+    const lNameLen = view.getUint16(localOff + 26, true);
+    const lExtraLen = view.getUint16(localOff + 28, true);
+    const dataStart = localOff + 30 + lNameLen + lExtraLen;
+    const raw = bytes.subarray(dataStart, dataStart + compSize);
+    const data = method === 0 ? raw : method === 8 ? await inflateRaw(raw) : null;
+    if (data) entries.push({ name, data });
+  }
+  return entries;
+}
+
+const MIME = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', gif: 'image/gif', svg: 'image/svg+xml' };
+const extOf = n => (n.split('.').pop() || '').toLowerCase();
+
+function upsertStory(data, media) {
+  const key = data.draftId || data.id || data.tag || `${data.details?.submittedBy || 'story'}_${data.submittedAt || Date.now()}`;
+  const prev = state.stories.get(key);
+  const prevTs = prev ? Date.parse(prev.data.submittedAt || 0) : 0;
+  const nextTs = Date.parse(data.submittedAt || 0);
+  if (!prev || nextTs >= prevTs) {
+    if (prev) prev.media.forEach(m => m.url && URL.revokeObjectURL(m.url));
+    state.stories.set(key, { key, data, media });
+    return true;
+  }
+  media.forEach(m => m.url && URL.revokeObjectURL(m.url));
+  return false;
+}
+
+async function processZipBuffer(buf) {
+  const entries = await readZipEntries(buf);
+  const jsons = entries.filter(e => e.name.toLowerCase().endsWith('.json') && !e.name.startsWith('__MACOSX'));
+  const innerZips = entries.filter(e => e.name.toLowerCase().endsWith('.zip') && !e.name.startsWith('__MACOSX'));
+  let count = 0, nested = 0;
+
+  if (jsons.length) {
+    const media = [];
+    for (const e of entries) {
+      if (e.name.toLowerCase().endsWith('.json') || e.name.toLowerCase().endsWith('.zip') || e.name.startsWith('__MACOSX')) continue;
+      const parts = e.name.split('/');
+      const fname = parts[parts.length - 1];
+      const folder = parts.length > 1 ? parts[parts.length - 2] : 'Assets';
+      const mime = MIME[extOf(fname)];
+      const url = mime ? URL.createObjectURL(new Blob([e.data], { type: mime })) : '';
+      media.push({ name: fname, folder, url, type: mime || 'application/octet-stream' });
+    }
+    const dec = new TextDecoder();
+    for (const j of jsons) {
+      try {
+        const data = JSON.parse(dec.decode(j.data));
+        if (data && data.details && data.story) {
+          if (upsertStory(data, jsons.length === 1 ? media : [])) count++;
+        }
+      } catch (err) { /* skip invalid json */ }
+    }
+  }
+  for (const iz of innerZips) {
+    nested++;
+    const sub = await processZipBuffer(iz.data.buffer.slice(iz.data.byteOffset, iz.data.byteOffset + iz.data.byteLength));
+    count += sub.count;
+    nested += sub.nested;
+  }
+  return { count, nested };
+}
+
+async function ingestFiles(fileList) {
+  const files = [...fileList];
+  let added = 0, nestedZips = 0;
+  for (const file of files) {
+    const lower = file.name.toLowerCase();
+    if (lower.endsWith('.json')) {
+      try {
+        const data = JSON.parse(await file.text());
+        if (data && data.details && data.story && upsertStory(data, [])) added++;
+      } catch (e) { /* skip */ }
+    } else if (lower.endsWith('.zip')) {
+      try {
+        const res = await processZipBuffer(await file.arrayBuffer());
+        added += res.count;
+        nestedZips += res.nested;
+      } catch (e) {
+        toast('Could not read ZIP', `${file.name}: ${e.message}`, 'warn');
+      }
+    }
+  }
+  render();
+  if (added) toast(`Loaded ${added} ${added === 1 ? 'story' : 'stories'}`, nestedZips ? `Unpacked from ${nestedZips} nested ZIP(s)` : 'Grouped and ready for PDF export.', 'success');
+  else if (files.length) toast('No stories found', 'Drop YB26-*.zip bundles or a Box folder ZIP.', 'warn');
+}
+
+/* Grouping: Account-wise first; Sector-wise (or Service Line) if Account is N/A */
+const isNA = v => !v || /^(n\/?a|na|none|null|-|—)$/i.test(String(v).trim());
+
+function groupStories(stories) {
+  const map = new Map();
+  for (const item of stories) {
+    const d = item.data;
+    const rawAccount = (d.story?.clientName || '').trim();
+    const rawSector = (d.details?.sector || '').trim();
+    const rawSL = (d.details?.serviceLine || '').trim();
+
+    let kind, label;
+    if (!isNA(rawAccount)) {
+      kind = 'Account';
+      label = rawAccount;
+    } else if (!isNA(rawSector)) {
+      kind = 'Sector';
+      label = rawSector;
+    } else if (!isNA(rawSL)) {
+      kind = 'Service Line';
+      label = rawSL;
+    } else {
+      kind = 'Unassigned';
+      label = 'Unspecified';
+    }
+
+    const key = `${kind}::${label.toLowerCase()}`;
+    if (!map.has(key)) map.set(key, { key, kind, label, stories: [] });
+    map.get(key).stories.push(item);
+  }
+  const order = { Account: 0, Sector: 1, 'Service Line': 2, Unassigned: 3 };
+  const groups = [...map.values()].sort((a, b) => (order[a.kind] - order[b.kind]) || a.label.localeCompare(b.label));
+  groups.forEach(g => g.stories.sort((a, b) => (a.data.story?.title || '').localeCompare(b.data.story?.title || '')));
+  return groups;
+}
+
+function filteredGroups() {
+  const all = [...state.stories.values()];
+  const q = state.q.trim().toLowerCase();
+  const filtered = all.filter(({ data: d }) => {
+    if (state.sectorFilter !== 'all' && (d.details?.sector || '') !== state.sectorFilter) return false;
+    if (!q) return true;
+    const hay = [d.tag, d.draftId, d.story?.title, d.story?.clientName, d.details?.sector, d.details?.serviceLine, d.details?.submittedBy, d.story?.theme].join(' ').toLowerCase();
+    return hay.includes(q);
+  });
+  return groupStories(filtered).filter(g => state.kindFilter === 'all' || g.kind === state.kindFilter);
+}
+
+/* Printable PDF Export */
+async function blobUrlToDataUrl(url) {
+  if (!url) return '';
+  try {
+    const res = await fetch(url);
+    const blob = await res.blob();
+    return await new Promise(resolve => {
+      const fr = new FileReader();
+      fr.onload = () => resolve(fr.result);
+      fr.onerror = () => resolve('');
+      fr.readAsDataURL(blob);
+    });
+  } catch (e) { return ''; }
+}
+
+async function openPdfExport(groups, docTitle) {
+  if (!groups.length) return;
+  toast('Preparing PDF…', 'Formatting stories and images for print.', 'info');
+
+  const BOX_FOLDER_URL = 'https://ibm.box.com/s/o7k3n817lqkk597rtwswgb3ixi3i9s8x';
+  const totalStories = groups.reduce((s, g) => s + g.stories.length, 0);
+  const tocRows = [];
+  const groupHtml = [];
+
+  for (const g of groups) {
+    const storyCards = [];
+    for (const { data: d, media } of g.stories) {
+      const storyTagVal = d.tag || d.draftId || 'N/A';
+      const heavyTag = d.assets?.heavyMediaTag || storyTagVal;
+      tocRows.push(`<tr>
+        <td><span class="badge badge--${g.kind === 'Account' ? 'acc' : 'sec'}">${esc(g.kind)}</span> <strong>${esc(g.label)}</strong></td>
+        <td>${esc(d.story?.title || 'Untitled')}</td>
+        <td class="mono">${esc(storyTagVal)}</td>
+        <td>${esc(d.details?.sector || '—')}</td>
+        <td>${esc(d.details?.serviceLine || '—')}</td>
+        <td>${esc(d.approval?.reviewed || '—')}</td>
+      </tr>`);
+
+      let thumbsHtml = '';
+      if (state.includeImages && media.length) {
+        const imgs = media.filter(m => m.url && m.type.startsWith('image/'));
+        if (imgs.length) {
+          const dataUrls = await Promise.all(imgs.slice(0, 6).map(async m => ({ name: m.name, folder: m.folder, src: await blobUrlToDataUrl(m.url) })));
+          const valid = dataUrls.filter(x => x.src);
+          if (valid.length) {
+            thumbsHtml = `<div class="media-sec"><div class="media-sec__title">Visual Assets (${valid.length})</div><div class="media-grid">${valid.map(x => `<figure><img src="${x.src}" alt="${esc(x.name)}"><figcaption>${esc(x.folder)}: ${esc(x.name)}</figcaption></figure>`).join('')}</div></div>`;
+          }
+        }
+      }
+
+      const heavyMediaHtml = d.assets?.hasHeavyMedia
+        ? `<div class="heavy-box">
+            <strong>Heavy Media (&gt;200 MB / Extra Files)</strong> · Story Tag: <code class="mono">${esc(heavyTag)}</code><br>
+            Box Folder: <a href="${BOX_FOLDER_URL}" target="_blank" rel="noopener noreferrer">${BOX_FOLDER_URL}</a><br>
+            <span>Open <strong>02_Heavy_Media</strong> in Box and search for <strong>Description</strong> = <code class="mono">${esc(heavyTag)}</code> or <strong>File Name</strong> starting with <code class="mono">${esc(heavyTag)}</code>.</span>
+          </div>`
+        : '';
+
+      const themeStr = `${esc(d.story?.theme || '—')}${d.story?.subTheme ? ` · ${esc(d.story.subTheme)}` : ''}`;
+      const submittedAt = (d.submittedAt || '').slice(0, 19).replace('T', ' ') || '—';
+      const logoNames = (d.assets?.logo || []).map(x => x.name).filter(Boolean).join(', ') || 'None';
+      const fpPhotoNames = (d.people?.photo || []).map(x => x.name).filter(Boolean).join(', ');
+      const featuredHtml = d.people?.featured === 'yes'
+        ? `<dt>Featured leader</dt><dd>Yes — <strong>${esc(d.people.name || '')}</strong>${d.people.role ? `, ${esc(d.people.role)}` : ''}${d.people.quote ? `\n“${esc(d.people.quote)}”` : ''}${fpPhotoNames ? `\nPhoto: ${esc(fpPhotoNames)}` : ''}</dd>`
+        : `<dt>Featured leader</dt><dd>${esc(d.people?.featured || 'No')}</dd>`;
+
+      const secCard = (num, title, rowsHtml) => `<div class="rv-sec"><div class="rv-sec__head"><span class="rv-sec__num">${num}</span><h4>${title}</h4></div><dl class="kv">${rowsHtml}</dl></div>`;
+      const secDetailsStory = secCard('01', 'Submission &amp; story details', `<dt>Sector</dt><dd>${esc(d.details?.sector || 'N/A')}</dd><dt>Service line</dt><dd>${esc(d.details?.serviceLine || 'N/A')}</dd><dt>Submitted by</dt><dd>${esc(d.details?.submittedBy || '—')} (${esc(d.details?.email || '—')})</dd><dt>Content owner</dt><dd>${esc(d.details?.owner || '—')}</dd><dt>Theme / Focus area</dt><dd>${themeStr}</dd><dt>Market</dt><dd>${esc(d.story?.market || '—')}</dd><dt>Account / Client</dt><dd><strong>${esc(d.story?.clientName || 'N/A')}</strong></dd><dt>Content type</dt><dd>${esc(d.story?.contentType || '—')}</dd><dt>Key highlights</dt><dd>${esc(d.story?.highlights || '—')}</dd><dt>Full content</dt><dd>${esc(d.story?.fullContent || '—')}</dd>`);
+      const secImpact = secCard('02', 'Context &amp; impact', `<dt>Client context</dt><dd>${esc(d.impact?.clientContext || '—')}</dd><dt>FNC India contribution</dt><dd>${esc(d.impact?.contribution || '—')}</dd><dt>Business impact</dt><dd>${esc(d.impact?.impact || '—')}</dd><dt>People / teams involved</dt><dd>${esc((d.impact?.people || []).join(', ') || '—')}</dd>`);
+      const secAssets = secCard('03', 'Visual assets', `<dt>Supporting visuals</dt><dd>${esc((d.assets?.visuals || []).map(x => x.name).join(', ') || 'None')}${heavyMediaHtml}</dd><dt>Client logo</dt><dd>${esc(logoNames)}</dd>`);
+      const secPeople = secCard('04', 'People &amp; quotes', featuredHtml);
+      const secApproval = secCard('05', 'Review &amp; approval', `<dt>Lead review status</dt><dd>${esc(d.approval?.reviewed || '—')}</dd><dt>Approver</dt><dd>${esc(d.approval?.approver || 'N/A')}</dd><dt>Publication clearance</dt><dd>${esc(d.approval?.cleared || '—')}</dd>`);
+
+      storyCards.push(`<article class="story ${state.pageBreakPerStory ? 'story--break' : ''}">
+        <div class="story__head">
+          <div class="story__topbar"></div>
+          <div class="story__meta">
+            <span><span class="badge badge--${g.kind === 'Account' ? 'acc' : 'sec'}">${esc(g.kind)}</span> <strong>${esc(g.label)}</strong></span>
+            <span class="tag-pill mono">Story Tag: ${esc(storyTagVal)}</span>
+            <span class="mono" style="color:#525252;margin-left:auto">Submitted: ${esc(submittedAt)}</span>
+          </div>
+          <h3>${esc(d.story?.title || 'Untitled story')}</h3>
+          ${d.story?.summary ? `<p class="lead">${esc(d.story.summary)}</p>` : ''}
+        </div>
+        <div class="rv-grid">${secDetailsStory}${secImpact}${secAssets}${secPeople}${secApproval}</div>
+        ${thumbsHtml}
+      </article>`);
+    }
+
+    groupHtml.push(`<section class="group">
+      <div class="group__banner">
+        <span class="badge badge--${g.kind === 'Account' ? 'acc' : 'sec'}">${esc(g.kind)}${g.kind !== 'Account' ? ' (Account N/A)' : ''}</span>
+        <h2><strong>${esc(g.label)}</strong></h2>
+        <span class="group__count">${g.stories.length} ${g.stories.length === 1 ? 'story' : 'stories'}</span>
+      </div>
+      ${storyCards.join('')}
+    </section>`);
+  }
+
+  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${esc(docTitle)}</title>
+    <style>
+      @page { size: A4; margin: 13mm 13mm 15mm; }
+      * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      body { font-family: 'IBM Plex Sans', 'Segoe UI', Arial, sans-serif; color: #161616; background: #fff; margin: 0 auto; max-width: 56rem; padding: 1.5rem; line-height: 1.5; font-size: 9.75pt; }
+      .mono { font-family: 'IBM Plex Mono', Consolas, monospace; font-size: 8.25pt; }
+      a { color: #0f62fe; word-break: break-all; }
+      .cover { border-top: 4px solid #0f62fe; background: #f4f4f4; padding: 1rem 1.15rem; margin-bottom: 1rem; }
+      .cover__eye { font-size: 8pt; text-transform: uppercase; letter-spacing: .6px; color: #0f62fe; font-weight: 700; }
+      .cover h1 { margin: .25rem 0 .35rem; font-size: 19pt; font-weight: 300; color: #161616; }
+      .cover__sub { color: #525252; font-size: 9pt; margin: 0; }
+      .cover__box { margin-top: .75rem; padding: .6rem .8rem; background: #fff; border: 1px solid #d0e2ff; border-left: 3px solid #0f62fe; font-size: 8.5pt; line-height: 1.45; }
+      .toc { width: 100%; border-collapse: collapse; margin-bottom: 1rem; font-size: 8.25pt; }
+      .toc th, .toc td { border: 1px solid #e0e0e0; padding: .42rem .55rem; text-align: left; vertical-align: top; }
+      .toc th { background: #161616; color: #fff; font-weight: 600; }
+      .toc tr:nth-child(even) td { background: #fafafa; }
+      .badge { display: inline-block; padding: 2px 7px; font-size: 7.25pt; font-weight: 700; border-radius: 2px; text-transform: uppercase; letter-spacing: .3px; }
+      .badge--acc { background: #d0e2ff; color: #0043ce; }
+      .badge--sec { background: #e8daff; color: #491d8b; }
+      .group { margin-top: 1.25rem; }
+      .group__banner { display: flex; align-items: center; gap: .6rem; padding: .55rem .85rem; background: #161616; color: #fff; border-left: 4px solid #0f62fe; margin-bottom: .85rem; page-break-after: avoid; break-after: avoid; }
+      .group__banner h2 { margin: 0; font-size: 12.5pt; font-weight: 600; flex: 1; color: #fff; }
+      .group__count { font-size: 8.25pt; color: #c6c6c6; font-weight: 500; }
+      .story { padding: 0 0 .5rem; }
+      .story--break { page-break-after: always; break-after: page; }
+      .group:last-child .story--break:last-child { page-break-after: auto; break-after: auto; }
+      .story__head { background: #f4f4f4; border: 1px solid #e0e0e0; border-top: 0; padding: 0 1rem .85rem; margin-bottom: .85rem; page-break-inside: avoid; break-inside: avoid; }
+      .story__topbar { height: 4px; margin: 0 -1rem .75rem; background: linear-gradient(90deg, #0f62fe, #8a3ffc); }
+      .story__meta { font-size: 8.25pt; color: #393939; margin-bottom: .45rem; display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; }
+      .tag-pill { display: inline-block; background: #edf5ff; border: 1px solid #a6c8ff; color: #002d9c; padding: 2px 8px; border-radius: 2px; font-weight: 600; }
+      .story h3 { margin: .15rem 0 .4rem; font-size: 14.5pt; font-weight: 600; color: #161616; line-height: 1.28; }
+      .lead { font-size: 10pt; color: #393939; margin: 0; line-height: 1.48; }
+      .rv-grid { display: block; }
+      .rv-sec { border: 1px solid #e0e0e0; background: #fff; margin-bottom: .7rem; }
+      .rv-sec__head { display: flex; align-items: center; gap: .5rem; padding: .42rem .75rem; background: #f4f4f4; border-bottom: 1px solid #e0e0e0; page-break-after: avoid; break-after: avoid; }
+      .rv-sec__num { font-family: 'IBM Plex Mono', Consolas, monospace; font-size: 7.5pt; font-weight: 700; color: #0f62fe; background: #edf5ff; padding: 1px 5px; border-radius: 2px; }
+      .rv-sec__head h4 { margin: 0; font-size: 9pt; font-weight: 600; text-transform: uppercase; letter-spacing: .4px; color: #161616; }
+      .kv { display: grid; grid-template-columns: 11.5rem 1fr; gap: 0 1rem; margin: 0; padding: 0 .75rem; font-size: 9pt; }
+      .kv dt { font-weight: 600; color: #525252; padding: .42rem 0; border-bottom: 1px solid #ececec; }
+      .kv dd { margin: 0; padding: .42rem 0; border-bottom: 1px solid #ececec; white-space: pre-wrap; overflow-wrap: anywhere; color: #161616; }
+      .kv dt:last-of-type, .kv dd:last-of-type { border-bottom: 0; }
+      .heavy-box { margin-top: .45rem; padding: .5rem .7rem; background: #fff8e1; border-left: 3px solid #f1c21b; font-size: 8.25pt; line-height: 1.45; white-space: normal; }
+      .media-sec { margin-top: .75rem; border: 1px solid #e0e0e0; padding: .65rem .75rem; background: #fafafa; page-break-inside: avoid; break-inside: avoid; }
+      .media-sec__title { font-size: 8.5pt; font-weight: 700; text-transform: uppercase; letter-spacing: .35px; color: #161616; margin-bottom: .5rem; }
+      .media-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: .6rem; }
+      .media-grid figure { margin: 0; border: 1px solid #d0d0d0; padding: .35rem; background: #fff; page-break-inside: avoid; break-inside: avoid; }
+      .media-grid img { width: 100%; height: auto; max-height: 230px; object-fit: contain; display: block; background: #fafafa; }
+      .media-grid figcaption { font-size: 7.25pt; color: #525252; margin-top: .3rem; word-break: break-all; }
+      .print-bar { display: flex; justify-content: flex-end; gap: .5rem; margin-bottom: 1rem; }
+      .print-bar button { padding: .45rem .9rem; background: #0f62fe; color: #fff; border: 0; font: 500 9.5pt sans-serif; cursor: pointer; }
+      @media print {
+        body { padding: 0; max-width: none; }
+        .print-bar { display: none; }
+        .toc-wrap { page-break-after: always; break-after: page; }
+      }
+    </style></head>
+    <body>
+      <div class="print-bar"><button onclick="window.print()">Save as PDF / Print</button></div>
+      <div class="toc-wrap">
+        <div class="cover">
+          <div class="cover__eye">FNC India Yearbook 2026 · Story Review Pack</div>
+          <h1>${esc(docTitle)}</h1>
+          <p class="cover__sub">Generated ${new Date().toLocaleString()} · ${totalStories} ${totalStories === 1 ? 'story' : 'stories'} across ${groups.length} ${groups.length === 1 ? 'group' : 'groups'} (grouped Account-wise, then Sector-wise when Account is N/A)</p>
+          <div class="cover__box">
+            <strong>Check original ZIP bundles in IBM Box:</strong> <a href="${BOX_FOLDER_URL}" target="_blank" rel="noopener noreferrer">${BOX_FOLDER_URL}</a><br>
+            Open your Sector / Service Line folder → <code class="mono">01_Story_Submissions</code> (or <code class="mono">02_Heavy_Media</code>) and search by the <strong>Story Tag</strong> listed below.
+          </div>
+        </div>
+        <table class="toc">
+          <thead><tr><th>Group</th><th>Story Title</th><th>Tag</th><th>Sector</th><th>Service Line</th><th>Review</th></tr></thead>
+          <tbody>${tocRows.join('')}</tbody>
+        </table>
+      </div>
+      ${groupHtml.join('')}
+      <script>window.addEventListener('load', () => setTimeout(() => window.print(), 250));<\/script>
+    </body></html>`;
+
+  const w = window.open('', '_blank');
+  if (!w) {
+    toast('Pop-up blocked', 'Allow pop-ups for this site or download the HTML file instead.', 'warn');
+    return;
+  }
+  w.document.open();
+  w.document.write(html);
+  w.document.close();
+}
+
+function render() {
+  const all = [...state.stories.values()];
+  const sectors = [...new Set(all.map(x => x.data.details?.sector).filter(Boolean))].sort();
+  const groups = filteredGroups();
+  const shownStories = groups.reduce((s, g) => s + g.stories.length, 0);
+  const accGroups = groups.filter(g => g.kind === 'Account').length;
+  const secGroups = groups.filter(g => g.kind !== 'Account').length;
+
+  $('#app').innerHTML = `
+    <div class="hero">
+      <div>
+        <p class="eyebrow">FNC India Yearbook 2026 · Local PDF Generator</p>
+        <h1>Export Stories <span class="grad">by Account &amp; Sector</span></h1>
+      </div>
+      <div class="actions">
+        <button class="btn btn--primary" id="btn-pdf-all" ${shownStories ? '' : 'disabled'}>Export All to PDF (${shownStories})</button>
+        ${all.length ? `<button class="btn btn--ghost" id="btn-clear">Clear all</button>` : ''}
+      </div>
+    </div>
+
+    <div class="drop" id="dropzone">
+      <div class="drop__title">Drop downloaded <code class="mono">YB26-*.zip</code> bundles or Box folder ZIPs here</div>
+      <div class="drop__sub">100% local in your browser. Stories are automatically grouped <strong>Account-wise</strong>, and <strong>Sector-wise</strong> (or Service Line) whenever Account is N/A. Export all at once or per-group PDF to share with SPOCs.</div>
+      <div class="drop__btns">
+        <label class="btn btn--secondary btn--sm">Select ZIP / JSON files<input type="file" id="pick-files" multiple accept=".zip,.json" hidden></label>
+        <label class="btn btn--tertiary btn--sm">Select folder<input type="file" id="pick-folder" webkitdirectory directory multiple hidden></label>
+      </div>
+    </div>
+
+    ${all.length ? `
+      <div class="stats">
+        <div class="stat"><div class="eyebrow">Stories loaded</div><div class="stat__val">${all.length}</div><div class="stat__sub">${shownStories} matching filters</div></div>
+        <div class="stat"><div class="eyebrow">Account groups</div><div class="stat__val">${accGroups}</div><div class="stat__sub">Grouped by Client Name</div></div>
+        <div class="stat"><div class="eyebrow">Sector / SL fallback</div><div class="stat__val">${secGroups}</div><div class="stat__sub">Where Account is N/A</div></div>
+      </div>
+
+      <div class="toolbar">
+        <div class="toolbar__filters">
+          <input class="input" id="f-q" type="search" placeholder="Search account, title, tag, sector…" value="${esc(state.q)}">
+          <select class="select" id="f-kind">
+            <option value="all" ${state.kindFilter === 'all' ? 'selected' : ''}>All groups</option>
+            <option value="Account" ${state.kindFilter === 'Account' ? 'selected' : ''}>Account-wise only</option>
+            <option value="Sector" ${state.kindFilter === 'Sector' ? 'selected' : ''}>Sector fallback only</option>
+          </select>
+          <select class="select" id="f-sector">
+            <option value="all">All sectors</option>
+            ${sectors.map(s => `<option value="${esc(s)}" ${state.sectorFilter === s ? 'selected' : ''}>${esc(s)}</option>`).join('')}
+          </select>
+        </div>
+        <div class="actions">
+          <label class="chk"><input type="checkbox" id="chk-imgs" ${state.includeImages ? 'checked' : ''}>Include images in PDF</label>
+          <label class="chk"><input type="checkbox" id="chk-break" ${state.pageBreakPerStory ? 'checked' : ''}>1 story per page</label>
+        </div>
+      </div>
+
+      <div class="groups">
+        ${groups.map(g => `<section class="grp">
+          <div class="grp__head">
+            <div class="grp__title">
+              <span class="tag ${g.kind === 'Account' ? 'tag--account' : 'tag--sector'}">${esc(g.kind)}${g.kind !== 'Account' ? ' (Account N/A)' : ''}</span>
+              <span class="grp__name">${esc(g.label)}</span>
+              <span class="tag">${g.stories.length} ${g.stories.length === 1 ? 'story' : 'stories'}</span>
+            </div>
+            <button class="btn btn--tertiary btn--sm" data-pdf-group="${esc(g.key)}">Export ${esc(g.kind)} PDF</button>
+          </div>
+          <div class="grp__list">
+            ${g.stories.map(({ data: d }) => `<div class="srow">
+              <div>
+                <div class="srow__title">${esc(d.story?.title || 'Untitled story')}</div>
+                <div class="srow__meta">
+                  <span class="mono">${esc(d.tag || d.draftId)}</span>
+                  <span>${esc(d.details?.sector || 'N/A')}</span>
+                  <span>${esc(d.details?.serviceLine || 'N/A')}</span>
+                  <span>By ${esc(d.details?.submittedBy || '—')}</span>
+                </div>
+              </div>
+              <span class="tag ${d.approval?.reviewed === 'approved' ? 'tag--ok' : 'tag--warn'}">${esc(d.approval?.reviewed || 'unreviewed')}</span>
+            </div>`).join('')}
+          </div>
+        </section>`).join('')}
+      </div>
+    ` : ''}
+  `;
+}
+
+document.addEventListener('change', e => {
+  if (e.target.id === 'pick-files' || e.target.id === 'pick-folder') { ingestFiles(e.target.files); e.target.value = ''; }
+  if (e.target.id === 'f-kind') { state.kindFilter = e.target.value; render(); }
+  if (e.target.id === 'f-sector') { state.sectorFilter = e.target.value; render(); }
+  if (e.target.id === 'chk-imgs') { state.includeImages = e.target.checked; }
+  if (e.target.id === 'chk-break') { state.pageBreakPerStory = e.target.checked; }
+});
+document.addEventListener('input', e => {
+  if (e.target.id === 'f-q') { state.q = e.target.value; render(); const el = $('#f-q'); if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); } }
+});
+document.addEventListener('click', e => {
+  if (e.target.closest('#btn-clear')) {
+    state.stories.forEach(s => s.media.forEach(m => m.url && URL.revokeObjectURL(m.url)));
+    state.stories.clear(); render();
+  }
+  if (e.target.closest('#btn-pdf-all')) {
+    openPdfExport(filteredGroups(), 'FNC India Yearbook 2026 — Account & Sector Review Pack');
+  }
+  const grpBtn = e.target.closest('[data-pdf-group]');
+  if (grpBtn) {
+    const g = filteredGroups().find(x => x.key === grpBtn.dataset.pdfGroup);
+    if (g) openPdfExport([g], `FNC India Yearbook 2026 — ${g.kind}: ${g.label}`);
+  }
+});
+document.addEventListener('dragover', e => { const d = e.target.closest('#dropzone'); if (d) { e.preventDefault(); d.classList.add('is-over'); } });
+document.addEventListener('dragleave', e => { const d = e.target.closest('#dropzone'); if (d && !d.contains(e.relatedTarget)) d.classList.remove('is-over'); });
+document.addEventListener('drop', e => {
+  const d = e.target.closest('#dropzone'); if (!d) return;
+  e.preventDefault(); d.classList.remove('is-over');
+  if (e.dataTransfer?.files?.length) ingestFiles(e.dataTransfer.files);
+});
+
+render();
+})();
+</script>
+</body>
+</html>

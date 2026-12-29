@@ -1,0 +1,723 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FNC India Yearbook 2026 · Story ZIP Editor</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%230f62fe'/%3E%3Cstop offset='1' stop-color='%238a3ffc'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='4' fill='url(%23g)'/%3E%3Ctext x='16' y='21.5' text-anchor='middle' font-family='IBM Plex Sans,Segoe UI,Arial,sans-serif' font-size='15' font-weight='600' fill='%23ffffff'%3E26%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #161616; --layer1: #262626; --layer2: #393939; --hover: #353535;
+      --border: #393939; --border-strong: #525252;
+      --text: #f4f4f4; --text-2: #c6c6c6; --text-3: #8d8d8d;
+      --blue: #0f62fe; --blue-h: #0353e9; --blue-l: #78a9ff;
+      --purple: #be95ff; --green: #42be65; --yellow: #f1c21b; --red: #fa4d56;
+      --sans: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+      --mono: 'IBM Plex Mono', ui-monospace, Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: var(--sans); background: var(--bg); color: var(--text); line-height: 1.5; -webkit-font-smoothing: antialiased; }
+    a { color: var(--blue-l); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .mono { font-family: var(--mono); }
+
+    .hdr { position: sticky; top: 0; z-index: 20; height: 3rem; display: flex; align-items: center; justify-content: space-between; padding: 0 1.25rem; background: #161616; border-bottom: 1px solid var(--border); }
+    .hdr__brand { display: flex; align-items: center; gap: .625rem; font-size: .875rem; font-weight: 600; }
+    .hdr__brand span { color: var(--text-3); font-weight: 400; }
+    .hdr__nav { display: flex; align-items: center; gap: 1rem; font-size: .8125rem; }
+
+    .wrap { max-width: 74rem; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; display: grid; gap: 1.5rem; }
+    .hero { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1rem; padding-bottom: 1.25rem; border-bottom: 1px solid var(--border); }
+    .eyebrow { margin: 0 0 .25rem; font-size: .75rem; letter-spacing: .32px; text-transform: uppercase; color: var(--blue-l); }
+    h1 { margin: 0; font-size: 1.875rem; font-weight: 300; line-height: 1.2; }
+    .grad { background: linear-gradient(90deg, #78a9ff, #be95ff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .actions { display: flex; flex-wrap: wrap; gap: .625rem; align-items: center; }
+
+    .btn { display: inline-flex; align-items: center; gap: .5rem; min-height: 2.5rem; padding: 0 1rem; border: 1px solid transparent; font: 500 .875rem/1 var(--sans); cursor: pointer; background: none; color: var(--text); transition: background-color .12s, border-color .12s; }
+    .btn--sm { min-height: 2rem; padding: 0 .75rem; font-size: .8125rem; }
+    .btn--primary { background: var(--blue); color: #fff; }
+    .btn--primary:hover:not(:disabled) { background: var(--blue-h); }
+    .btn--secondary { background: var(--layer2); color: #fff; }
+    .btn--secondary:hover:not(:disabled) { background: #4c4c4c; }
+    .btn--tertiary { border-color: var(--blue-l); color: var(--blue-l); }
+    .btn--tertiary:hover:not(:disabled) { background: rgba(15, 98, 254, .18); }
+    .btn--danger { border-color: var(--red); color: var(--red); }
+    .btn--danger:hover:not(:disabled) { background: rgba(250, 77, 86, .16); }
+    .btn--ghost { color: var(--text-2); }
+    .btn--ghost:hover:not(:disabled) { background: var(--hover); color: var(--text); }
+    .btn:disabled { opacity: .45; cursor: not-allowed; }
+
+    .drop { border: 1px dashed var(--border-strong); background: var(--layer1); padding: 2.25rem 1.25rem; text-align: center; display: grid; gap: .625rem; justify-items: center; transition: border-color .15s, background-color .15s; }
+    .drop.is-over { border-color: var(--blue-l); background: rgba(15, 98, 254, .1); }
+    .drop__title { font-size: 1rem; font-weight: 500; }
+    .drop__sub { max-width: 44rem; font-size: .8125rem; color: var(--text-2); }
+
+    .banner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; background: var(--layer1); border: 1px solid var(--border); border-left: 3px solid var(--blue); padding: .875rem 1rem; }
+    .tag { display: inline-flex; align-items: center; padding: .2rem .55rem; font-size: .75rem; font-weight: 500; background: rgba(15, 98, 254, .22); color: #a6c8ff; border-radius: 2px; }
+
+    .card { background: var(--layer1); border: 1px solid var(--border); }
+    .card__head { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .75rem 1rem; border-bottom: 1px solid var(--border); background: rgba(255, 255, 255, .02); }
+    .card__head h2 { margin: 0; font-size: .9375rem; font-weight: 600; text-transform: uppercase; letter-spacing: .35px; }
+    .card__body { padding: 1rem; display: grid; gap: 1rem; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 1rem; }
+    .field { display: grid; gap: .35rem; align-content: start; }
+    .field label { font-size: .75rem; font-weight: 600; color: var(--text-2); letter-spacing: .2px; }
+    .input, .select, .textarea { width: 100%; padding: .55rem .75rem; background: var(--bg); color: var(--text); border: 1px solid var(--border-strong); font: 400 .875rem/1.45 var(--sans); }
+    .textarea { min-height: 5.5rem; resize: vertical; }
+    .textarea--tall { min-height: 9rem; }
+    .input:focus, .select:focus, .textarea:focus { outline: 2px solid var(--blue-l); outline-offset: -2px; }
+    .chk { display: inline-flex; align-items: center; gap: .5rem; font-size: .875rem; color: var(--text-2); cursor: pointer; }
+    .chk input { width: 1rem; height: 1rem; accent-color: var(--blue); }
+
+    .media-group { display: grid; gap: .625rem; padding: .875rem; background: var(--bg); border: 1px solid var(--border); }
+    .media-group__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; }
+    .media-group__title { font-size: .875rem; font-weight: 600; }
+    .media-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); gap: .75rem; }
+    .mitem { background: var(--layer1); border: 1px solid var(--border); display: grid; grid-template-rows: 8.5rem auto; }
+    .mitem__preview { display: flex; align-items: center; justify-content: center; background: #0d0d0d; overflow: hidden; border-bottom: 1px solid var(--border); }
+    .mitem__preview img { width: 100%; height: 100%; object-fit: contain; }
+    .mitem__meta { padding: .6rem; display: grid; gap: .45rem; }
+    .mitem__name { font-size: .75rem; font-weight: 500; word-break: break-all; }
+    .mitem__foot { display: flex; align-items: center; justify-content: space-between; gap: .5rem; font-size: .75rem; color: var(--text-3); }
+
+    .sticky-bar { position: sticky; bottom: 0; z-index: 15; background: #161616; border-top: 1px solid var(--border-strong); padding: .875rem 1.25rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; }
+    .toasts { position: fixed; right: 1rem; bottom: 4.5rem; z-index: 60; display: grid; gap: .5rem; max-width: 24rem; }
+    .toast { background: var(--layer1); border: 1px solid var(--border-strong); border-left: 3px solid var(--blue); padding: .75rem 1rem; box-shadow: 0 8px 24px rgba(0, 0, 0, .45); font-size: .8125rem; }
+    .toast--success { border-left-color: var(--green); }
+    .toast--warn { border-left-color: var(--yellow); }
+    .toast__t { font-weight: 600; }
+    .toast__s { color: var(--text-2); margin-top: .15rem; }
+
+    .note-warn { background: rgba(241, 194, 27, .09); border: 1px solid var(--border); border-left: 3px solid var(--yellow); padding: .75rem .9rem; font-size: .8125rem; color: var(--text-2); line-height: 1.5; }
+    .note-warn strong { color: var(--text); }
+
+    .btn--guide {
+      position: relative; overflow: hidden; border: 1px solid #a6c8ff; color: #fff; font-weight: 600;
+      background: linear-gradient(110deg, #0f62fe, #6929c4, #0f62fe); background-size: 200% 100%;
+      animation: guideGrad 3.5s ease infinite, guidePulse 2s ease-in-out infinite;
+    }
+    .btn--guide:hover { filter: brightness(1.12); transform: translateY(-1px); }
+    .btn--guide::before {
+      content: "?"; display: inline-grid; place-items: center; width: 1.15rem; height: 1.15rem;
+      border-radius: 50%; background: #fff; color: #0f62fe; font-size: .75rem; font-weight: 700;
+      animation: guidePop 2s ease-in-out infinite;
+    }
+    .btn--guide::after {
+      content: ""; position: absolute; inset: 0; width: 45%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .35), transparent);
+      transform: translateX(-140%) skewX(-20deg);
+      animation: guideShimmer 2.8s ease-in-out infinite;
+    }
+    @keyframes guideGrad { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+    @keyframes guidePulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(120, 169, 255, .75), 0 0 14px rgba(138, 63, 252, .45); }
+      50% { box-shadow: 0 0 0 8px rgba(120, 169, 255, 0), 0 0 22px rgba(138, 63, 252, .75); }
+    }
+    @keyframes guidePop { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.14); } }
+    @keyframes guideShimmer { 0% { transform: translateX(-140%) skewX(-20deg); } 55%, 100% { transform: translateX(280%) skewX(-20deg); } }
+    @media (prefers-reduced-motion: reduce) { .btn--guide, .btn--guide::before, .btn--guide::after { animation: none; } }
+
+    .modal { position: fixed; inset: 0; z-index: 80; background: rgba(0, 0, 0, .68); display: grid; place-items: center; padding: 1rem; }
+    .modal__box { width: 100%; max-width: 44rem; max-height: 88vh; display: grid; grid-template-rows: auto 1fr; background: var(--layer1); border: 1px solid var(--border-strong); box-shadow: 0 12px 32px rgba(0, 0, 0, .6); }
+    .modal__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; padding: 1rem 1.25rem; border-bottom: 1px solid var(--border); }
+    .modal__head h2 { margin: .15rem 0 0; font-size: 1.25rem; font-weight: 400; }
+    .modal__x { background: none; border: 0; color: var(--text-2); font-size: 1.25rem; cursor: pointer; padding: .25rem .5rem; }
+    .modal__x:hover { color: var(--text); background: var(--hover); }
+    .modal__body { padding: 1.25rem; overflow-y: auto; display: grid; gap: 1rem; font-size: .875rem; color: var(--text-2); }
+    .guide-step { background: var(--bg); border: 1px solid var(--border); border-left: 3px solid var(--blue); padding: .875rem 1rem; }
+    .guide-step h3 { margin: 0 0 .35rem; font-size: .9375rem; color: var(--text); }
+    .guide-step ol, .guide-step ul { margin: 0 0 0 1.2rem; padding: 0; display: grid; gap: .25rem; }
+  </style>
+</head>
+<body>
+  <header class="hdr">
+    <div class="hdr__brand">IBM Yearbook <span>FNC India · 2026 · Story ZIP Editor</span></div>
+    <nav class="hdr__nav">
+      <a href="./index.html">Submission Portal</a>
+      <button type="button" class="btn btn--sm btn--guide" id="btn-howto">How to Edit</button>
+    </nav>
+  </header>
+
+  <main class="wrap" id="app"></main>
+  <div id="footer-bar"></div>
+  <div id="modal-root"></div>
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script>
+(() => {
+'use strict';
+
+const BOX_FOLDER_URL = 'https://ibm.box.com/s/o7k3n817lqkk597rtwswgb3ixi3i9s8x';
+const BOX_CONFIG = {
+  IBM_BOX_REQUEST_URL: 'https://ibm.ent.box.com/f/512be919722d4c408a3653913229807c',
+  IBM_BOX_HEAVY_MEDIA_URL: 'https://ibm.ent.box.com/f/8589e4e4858b4af5ae4a9eb7f7fbc185',
+  SECTOR_BOX_URLS: {
+    'Communications':     { submission: 'https://ibm.ent.box.com/f/95fe46d24c0d4c56b5d62bb33ecd77fa', heavyMedia: 'https://ibm.ent.box.com/f/497d19c0f0de4035b5cfc35942e48ee2' },
+    'CSU - ISA':          { submission: 'https://ibm.ent.box.com/f/3eb6d9f4845446a7ac890da8e8419a50', heavyMedia: 'https://ibm.ent.box.com/f/5fab2837aeff413086a8a85ca93a84a3' },
+    'Distribution':       { submission: 'https://ibm.ent.box.com/f/5f2c09774be74b7bbb6517f6d4f76e9b', heavyMedia: 'https://ibm.ent.box.com/f/15c53418ed7c485ab4d6f94b0cf89db2' },
+    'Financial Services': { submission: 'https://ibm.ent.box.com/f/8c11e17268ee466389a170fae6005e61', heavyMedia: 'https://ibm.ent.box.com/f/d19ad0a082a446398c49ad40f68048db' },
+    'IBM Account':        { submission: 'https://ibm.ent.box.com/f/cf45886c913c42c3aa11e24a8d79d17a', heavyMedia: 'https://ibm.ent.box.com/f/76e2070b71fe45bba12374f87ebaebcd' },
+    'Industrial':         { submission: 'https://ibm.ent.box.com/f/0c9e8b8e7e1f496ca7be4ea50d999aba', heavyMedia: 'https://ibm.ent.box.com/f/19bb80a6e6c9491fa720336b4452b531' },
+    'Public':             { submission: 'https://ibm.ent.box.com/f/d9cc3df6e3bb4e7d90c0c7dd97b3b881', heavyMedia: 'https://ibm.ent.box.com/f/76e8279247ce45aabf59c7267b274dd3' },
+    'CROSS':              { submission: 'https://ibm.ent.box.com/f/0031948b258d40c988ad3f2a444ec0b2', heavyMedia: 'https://ibm.ent.box.com/f/b582821e2c57469196e9bdded78ed9e0' },
+    'N/A':                { submission: 'https://ibm.ent.box.com/f/87006dd738794ddaa26e389e5e9f49d5', heavyMedia: 'https://ibm.ent.box.com/f/5df73f202ffc4f15aae261e6606529bb' },
+  },
+  SERVICE_LINE_BOX_URLS: {
+    'Application Operations':    { submission: 'https://ibm.ent.box.com/f/5a5e7b6dd5ae4318aa3824fbde56ab92', heavyMedia: 'https://ibm.ent.box.com/f/da1d7f74c784410c99bc91c4c61e05a4' },
+    'Business Application':      { submission: 'https://ibm.ent.box.com/f/556feb51dc1a4129ab6425f7b54c2abf', heavyMedia: 'https://ibm.ent.box.com/f/c866a9b30fb64778b12ed26f5d078281' },
+    'Cyber Security':            { submission: 'https://ibm.ent.box.com/f/f4d0f04266ee49ca932cbdc6dff5c613', heavyMedia: 'https://ibm.ent.box.com/f/9ddac34acc214580ba403f7976b21cec' },
+    'Hybrid Cloud and Data':     { submission: 'https://ibm.ent.box.com/f/acb48066762644f38414d18a283def6e', heavyMedia: 'https://ibm.ent.box.com/f/2f39dc53ec214580ba403f7976b21cec' },
+    'Strategy & Transformation': { submission: 'https://ibm.ent.box.com/f/1279cff9339e4916ada07a18248b1e3f', heavyMedia: 'https://ibm.ent.box.com/f/e8a3ecb5aef7453a96abbd9cc61bc2f7' },
+  },
+};
+
+function targetFolderInfo(details = {}) {
+  const sec = (details.sector || '').trim();
+  const sl = (details.serviceLine || '').trim();
+  if (sec && sec !== 'N/A') {
+    const e = BOX_CONFIG.SECTOR_BOX_URLS[sec];
+    return { name: sec, submission: e?.submission || BOX_CONFIG.IBM_BOX_REQUEST_URL, heavyMedia: e?.heavyMedia || BOX_CONFIG.IBM_BOX_HEAVY_MEDIA_URL };
+  }
+  if (sec === 'N/A' && sl) {
+    const e = BOX_CONFIG.SERVICE_LINE_BOX_URLS[sl];
+    if (e && (e.submission || e.heavyMedia)) {
+      return { name: sl, submission: e.submission || BOX_CONFIG.IBM_BOX_REQUEST_URL, heavyMedia: e.heavyMedia || BOX_CONFIG.IBM_BOX_HEAVY_MEDIA_URL };
+    }
+    return { name: sl, submission: BOX_CONFIG.SECTOR_BOX_URLS['N/A'].submission, heavyMedia: BOX_CONFIG.SECTOR_BOX_URLS['N/A'].heavyMedia };
+  }
+  return { name: sec || sl || 'your selected industry', submission: BOX_CONFIG.IBM_BOX_REQUEST_URL, heavyMedia: BOX_CONFIG.IBM_BOX_HEAVY_MEDIA_URL };
+}
+const MAX_BUNDLE_MB = 200;
+const SECTORS = ['Communications', 'CSU - ISA', 'Distribution', 'Financial Services', 'IBM Account', 'Industrial', 'Public', 'CROSS', 'N/A'];
+const SERVICE_LINES = ['Application Operations', 'Business Application', 'Cyber Security', 'Hybrid Cloud and Data', 'Strategy & Transformation', 'N/A'];
+const MARKETS = ['ASEAN', 'AUSTRALIA/NEW ZEALAND', 'CANADIAN', 'DACH', 'FRANCE', 'GREATER CHINA GROUP', 'INDIA/SOUTH ASIA', 'ITALY', 'JAPAN', 'KOREA', 'LATIN AMERICA', 'MIDDLE EAST/AFRICA', 'NCEE', 'SPGI', 'UKI', 'US TOP', 'OTHERS'];
+const THEMES = ['AI & Agentic Delivery', 'Cloud & Platform Transformation', 'Talent, Culture & Ways of Working', 'Client Trust & Market Impact'];
+const CONTENT_TYPES = ['Client success story', 'Delivery transformation', 'Innovation / accelerator', 'Team milestone / recognition', 'Thought leadership / POV'];
+const REVIEW_STATES = ['approved', 'pending', 'none'];
+const CLEARANCE_STATES = ['yes', 'no', 'pending', 'na'];
+const MEDIA_FOLDERS = [
+  { key: 'Assets', label: 'Supporting Visuals (Assets/)', multiple: true, accept: 'image/*,video/*,audio/*' },
+  { key: 'Client_logo', label: 'Client Logo (Client_logo/)', multiple: false, accept: 'image/*' },
+  { key: 'Featured_people', label: 'Featured Leader Photo (Featured_people/)', multiple: false, accept: 'image/*' },
+];
+
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmtSize = b => b >= 1e9 ? (b / 1e9).toFixed(1) + ' GB' : b >= 1e6 ? (b / 1e6).toFixed(1) + ' MB' : Math.max(1, Math.round((b || 0) / 1e3)) + ' KB';
+
+const MIME = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', gif: 'image/gif', svg: 'image/svg+xml', mp4: 'video/mp4', mov: 'video/quicktime', webm: 'video/webm', mp3: 'audio/mpeg', wav: 'audio/wav' };
+const mimeOf = name => MIME[(name.split('.').pop() || '').toLowerCase()] || 'application/octet-stream';
+
+const state = {
+  loaded: false,
+  fileName: '',
+  payload: null,
+  media: [], // [{ id, folder: 'Assets'|'Client_logo'|'Featured_people', name, originalName, size, type, bytes: Uint8Array, url }]
+};
+
+function toast(title, sub = '', kind = 'info') {
+  const el = document.createElement('div');
+  el.className = `toast ${kind === 'success' ? 'toast--success' : kind === 'warn' ? 'toast--warn' : ''}`;
+  el.innerHTML = `<div class="toast__t">${esc(title)}</div>${sub ? `<div class="toast__s">${esc(sub)}</div>` : ''}`;
+  $('#toasts').prepend(el);
+  setTimeout(() => el.remove(), 4500);
+}
+
+/* Pure-JS ZIP reader */
+async function inflateRaw(u8) {
+  const ds = new DecompressionStream('deflate-raw');
+  const writer = ds.writable.getWriter();
+  writer.write(u8); writer.close();
+  return new Uint8Array(await new Response(ds.readable).arrayBuffer());
+}
+
+async function readZipEntries(arrayBuffer) {
+  const bytes = new Uint8Array(arrayBuffer), view = new DataView(arrayBuffer);
+  let eocd = -1;
+  for (let i = bytes.length - 22; i >= Math.max(0, bytes.length - 65558); i--) {
+    if (view.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+  }
+  if (eocd < 0) throw new Error('Invalid ZIP file');
+  const cdSize = view.getUint32(eocd + 12, true), cdOffset = view.getUint32(eocd + 16, true);
+  const dec = new TextDecoder(), entries = [];
+  let p = cdOffset;
+  while (p < cdOffset + cdSize) {
+    if (view.getUint32(p, true) !== 0x02014b50) break;
+    const method = view.getUint16(p + 10, true), compSize = view.getUint32(p + 20, true);
+    const nameLen = view.getUint16(p + 28, true), extraLen = view.getUint16(p + 30, true), commentLen = view.getUint16(p + 32, true);
+    const localOff = view.getUint32(p + 42, true);
+    const name = dec.decode(bytes.subarray(p + 46, p + 46 + nameLen));
+    p += 46 + nameLen + extraLen + commentLen;
+    if (name.endsWith('/')) continue;
+    const lNameLen = view.getUint16(localOff + 26, true), lExtraLen = view.getUint16(localOff + 28, true);
+    const start = localOff + 30 + lNameLen + lExtraLen;
+    const raw = bytes.subarray(start, start + compSize);
+    const data = method === 0 ? new Uint8Array(raw) : method === 8 ? await inflateRaw(raw) : null;
+    if (data) entries.push({ name, data });
+  }
+  return entries;
+}
+
+/* Pure-JS ZIP writer (CRC32 + store, identical to index.html) */
+const CRC_TABLE = (() => {
+  const t = new Uint32Array(256);
+  for (let i = 0; i < 256; i++) {
+    let c = i;
+    for (let k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+    t[i] = c >>> 0;
+  }
+  return t;
+})();
+const crc32 = u8 => {
+  let c = 0xffffffff;
+  for (let i = 0; i < u8.length; i++) c = CRC_TABLE[(c ^ u8[i]) & 0xff] ^ (c >>> 8);
+  return (c ^ 0xffffffff) >>> 0;
+};
+
+function buildZip(entries) {
+  const enc = new TextEncoder(), parts = [], central = [];
+  let offset = 0;
+  for (const e of entries) {
+    const nameBytes = enc.encode(e.path), data = e.data, crc = crc32(data), len = data.length;
+    const lh = new Uint8Array(30 + nameBytes.length), lv = new DataView(lh.buffer);
+    lv.setUint32(0, 0x04034b50, true); lv.setUint16(4, 20, true); lv.setUint32(14, crc, true);
+    lv.setUint32(18, len, true); lv.setUint32(22, len, true); lv.setUint16(26, nameBytes.length, true);
+    lh.set(nameBytes, 30);
+    parts.push(lh, data);
+
+    const ch = new Uint8Array(46 + nameBytes.length), cv = new DataView(ch.buffer);
+    cv.setUint32(0, 0x02014b50, true); cv.setUint16(4, 20, true); cv.setUint16(6, 20, true);
+    cv.setUint32(16, crc, true); cv.setUint32(20, len, true); cv.setUint32(24, len, true);
+    cv.setUint16(28, nameBytes.length, true); cv.setUint32(42, offset, true);
+    ch.set(nameBytes, 46);
+    central.push(ch);
+    offset += lh.length + len;
+  }
+  const cdSize = central.reduce((s, c) => s + c.length, 0);
+  const eocd = new Uint8Array(22), ev = new DataView(eocd.buffer);
+  ev.setUint32(0, 0x06054b50, true);
+  ev.setUint16(8, entries.length, true); ev.setUint16(10, entries.length, true);
+  ev.setUint32(12, cdSize, true); ev.setUint32(16, offset, true);
+  return new Blob([...parts, ...central, eocd], { type: 'application/zip' });
+}
+
+function clearMediaUrls() {
+  state.media.forEach(m => m.url && URL.revokeObjectURL(m.url));
+  state.media = [];
+}
+
+function normalizePayload(raw) {
+  return {
+    id: raw.id || raw.draftId || '',
+    tag: raw.tag || raw.id || 'YB26-EDIT',
+    edition: raw.edition || 'FNC India Yearbook 2026',
+    submittedAt: raw.submittedAt || new Date().toISOString(),
+    details: { sector: '', serviceLine: '', submittedBy: '', email: '', owner: '', ...(raw.details || {}) },
+    story: { theme: '', subTheme: '', market: '', clientName: '', contentType: '', title: '', summary: '', highlights: '', fullContent: '', ...(raw.story || {}) },
+    impact: { clientContext: '', contribution: '', impact: '', people: [], ...(raw.impact || {}) },
+    assets: { hasHeavyMedia: false, heavyMediaTag: '', visuals: [], logo: [], ...(raw.assets || {}) },
+    people: { featured: 'no', name: '', role: '', quote: '', photo: [], ...(raw.people || {}) },
+    approval: { reviewed: 'none', approver: '', cleared: 'pending', ...(raw.approval || {}) },
+  };
+}
+
+async function loadBundleFile(file) {
+  clearMediaUrls();
+  const lower = file.name.toLowerCase();
+  if (lower.endsWith('.json')) {
+    const raw = JSON.parse(await file.text());
+    if (!raw || !raw.details || !raw.story) throw new Error('Not a valid YB26 story JSON');
+    state.payload = normalizePayload(raw);
+    state.fileName = file.name;
+    state.loaded = true;
+    render();
+    toast('Story JSON loaded', 'Edit fields, add images if needed, and download a new ZIP.', 'success');
+    return;
+  }
+  if (!lower.endsWith('.zip')) throw new Error('Please upload a .zip or .json file');
+
+  const entries = await readZipEntries(await file.arrayBuffer());
+  const jsonEntry = entries.find(e => e.name.toLowerCase().endsWith('.json') && !e.name.startsWith('__MACOSX'));
+  if (!jsonEntry) throw new Error('No story .json found inside this ZIP');
+  const raw = JSON.parse(new TextDecoder().decode(jsonEntry.data));
+  if (!raw || !raw.details || !raw.story) throw new Error('JSON inside ZIP is not a valid YB26 story');
+
+  state.payload = normalizePayload(raw);
+  const tag = state.payload.tag;
+  for (const e of entries) {
+    if (e === jsonEntry || e.name.startsWith('__MACOSX')) continue;
+    const parts = e.name.split('/');
+    const fname = parts[parts.length - 1];
+    const folderGuess = parts.length > 1 ? parts[parts.length - 2] : 'Assets';
+    const folder = ['Assets', 'Client_logo', 'Featured_people'].includes(folderGuess) ? folderGuess : 'Assets';
+    const type = mimeOf(fname);
+    const originalName = fname.startsWith(tag + '_') ? fname.slice(tag.length + 1) : fname;
+    const url = type.startsWith('image/') ? URL.createObjectURL(new Blob([e.data], { type })) : '';
+    state.media.push({
+      id: 'm_' + Math.random().toString(36).slice(2, 9),
+      folder, name: fname, originalName, size: e.data.length, type, bytes: e.data, url,
+    });
+  }
+  state.fileName = file.name;
+  state.loaded = true;
+  render();
+  toast('Bundle loaded', `Loaded story JSON and ${state.media.length} media file(s).`, 'success');
+}
+
+function syncAssetsToPayload() {
+  const p = state.payload, tag = p.tag;
+  const toMeta = m => ({ name: `${tag}_${m.originalName}`, originalName: m.originalName, size: m.size, type: m.type });
+  p.assets.visuals = state.media.filter(m => m.folder === 'Assets').map(toMeta);
+  p.assets.logo = state.media.filter(m => m.folder === 'Client_logo').map(toMeta);
+  p.people.photo = state.media.filter(m => m.folder === 'Featured_people').map(toMeta);
+  p.assets.heavyMediaTag = p.assets.hasHeavyMedia ? tag : '';
+}
+
+function totalMediaBytes() {
+  return state.media.reduce((s, m) => s + m.size, 0);
+}
+
+async function addMediaFiles(folder, fileList) {
+  const maxBytes = MAX_BUNDLE_MB * 1024 * 1024;
+  let running = totalMediaBytes(), added = 0;
+  for (const f of [...fileList]) {
+    if (running + f.size > maxBytes) {
+      toast('200 MB limit reached', `${f.name} exceeds the ${MAX_BUNDLE_MB} MB bundle limit. Use Heavy Media in Box instead.`, 'warn');
+      continue;
+    }
+    if (folder !== 'Assets') {
+      // Replace single-file slots (Client_logo / Featured_people)
+      state.media = state.media.filter(m => {
+        if (m.folder === folder) { if (m.url) URL.revokeObjectURL(m.url); return false; }
+        return true;
+      });
+    }
+    const bytes = new Uint8Array(await f.arrayBuffer());
+    const type = f.type || mimeOf(f.name);
+    const url = type.startsWith('image/') ? URL.createObjectURL(new Blob([bytes], { type })) : '';
+    state.media.push({
+      id: 'm_' + Math.random().toString(36).slice(2, 9),
+      folder, name: `${state.payload.tag}_${f.name}`, originalName: f.name, size: bytes.length, type, bytes, url,
+    });
+    running += f.size;
+    added++;
+  }
+  syncAssetsToPayload();
+  render();
+  if (added) toast('Media updated', `Added ${added} file(s) to ${folder}/.`, 'success');
+}
+
+function downloadBlob(blob, filename) {
+  const u = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = u; a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(u), 2000);
+}
+
+function generateNewZip() {
+  const p = state.payload;
+  p.submittedAt = new Date().toISOString();
+  p.editedAt = p.submittedAt;
+  syncAssetsToPayload();
+
+  const tag = p.tag;
+  const enc = new TextEncoder();
+  const entries = [
+    { path: `${tag}/${tag}.json`, data: enc.encode(JSON.stringify(p, null, 2)) },
+    ...state.media.map(m => ({ path: `${tag}/${m.folder}/${tag}_${m.originalName}`, data: m.bytes })),
+  ];
+  const blob = buildZip(entries);
+  downloadBlob(blob, `${tag}.zip`);
+  toast('New ZIP generated', `Downloaded ${tag}.zip (${fmtSize(blob.size)}).`, 'success');
+  openUploadZipModal(tag, fmtSize(blob.size));
+}
+
+function openUploadZipModal(tag, sizeStr) {
+  const target = targetFolderInfo(state.payload.details);
+  $('#modal-root').innerHTML = `
+    <div class="modal" id="modal-backdrop" role="dialog" aria-modal="true" aria-label="Upload Updated ZIP to IBM Box">
+      <div class="modal__box" style="max-width:52rem">
+        <div class="modal__head">
+          <div><p class="eyebrow">Story reference · ${esc(tag)} · ${esc(target.name)}</p><h2>Upload ${esc(tag)}.zip to IBM Box</h2></div>
+          <button type="button" class="modal__x" id="modal-close" aria-label="Close">✕</button>
+        </div>
+        <div class="modal__body">
+          <p style="margin:0">Your updated bundle <strong><code class="mono">${esc(tag)}.zip</code></strong> (${esc(sizeStr)}) has been downloaded. Drop it into the Box uploader below (<strong>${esc(target.name)}</strong> folder).</p>
+          <iframe src="${esc(target.submission)}" title="IBM Box Story Submission Upload" style="width:100%;height:420px;border:1px solid var(--border-strong);background:#fff"></iframe>
+          <div class="actions">
+            <button type="button" class="btn btn--secondary" id="btn-zip-again">Download ZIP again</button>
+            <a class="btn btn--tertiary" href="${BOX_FOLDER_URL}" target="_blank" rel="noopener noreferrer">Verify in ${esc(target.name)} Box folder</a>
+            <a class="btn btn--primary" href="${esc(target.submission)}" target="_blank" rel="noopener noreferrer">Open Box uploader in new tab</a>
+          </div>
+        </div>
+      </div>
+    </div>`;
+}
+
+const optList = (opts, cur) => {
+  const list = cur && !opts.includes(cur) ? [cur, ...opts] : opts;
+  return list.map(o => `<option value="${esc(o)}" ${o === cur ? 'selected' : ''}>${esc(o)}</option>`).join('');
+};
+
+function render() {
+  if (!state.loaded) {
+    $('#footer-bar').innerHTML = '';
+    $('#app').innerHTML = `
+      <div class="hero">
+        <div>
+          <p class="eyebrow">FNC India Yearbook 2026 · Bundle Editor</p>
+          <h1>Edit Story <span class="grad">&amp; Re-package ZIP</span></h1>
+        </div>
+        <div class="actions">
+          <button type="button" class="btn btn--guide" id="btn-howto-hero">How to Edit</button>
+          <a class="btn btn--secondary" href="${BOX_FOLDER_URL}" target="_blank" rel="noopener noreferrer">Open FNC Story Submissions Box Folder</a>
+        </div>
+      </div>
+      <div class="drop" id="dropzone">
+        <div class="drop__title">Drop a <code class="mono">YB26-*.zip</code> bundle (or <code class="mono">.json</code>) here to edit</div>
+        <div class="drop__sub">100% local in your browser—nothing is sent to any server. Edit any story field, delete or upload images, and download a fresh <code class="mono">.zip</code> ready to re-upload to Box.</div>
+        <label class="btn btn--primary" style="margin-top:.5rem">Select ZIP / JSON file<input type="file" id="pick-bundle" accept=".zip,.json" hidden></label>
+      </div>`;
+    return;
+  }
+
+  const p = state.payload;
+  const used = fmtSize(totalMediaBytes());
+  $('#app').innerHTML = `
+    <div class="hero">
+      <div>
+        <p class="eyebrow">Editing Bundle · ${esc(state.fileName)}</p>
+        <h1>${esc(p.story.title || 'Untitled story')}</h1>
+      </div>
+      <div class="actions">
+        <label class="btn btn--secondary btn--sm">Load another ZIP<input type="file" id="pick-bundle" accept=".zip,.json" hidden></label>
+        <a class="btn btn--ghost btn--sm" href="${BOX_FOLDER_URL}" target="_blank" rel="noopener noreferrer">Open FNC Story Submissions Box Folder</a>
+      </div>
+    </div>
+
+    <div class="banner">
+      <div><span class="tag mono">Story Tag: ${esc(p.tag)}</span> <span style="font-size:.8125rem;color:var(--text-2);margin-left:.5rem">Bundle media: <strong>${used}</strong> / ${MAX_BUNDLE_MB} MB</span></div>
+      <button class="btn btn--primary btn--sm" id="btn-zip-top">Download New ZIP</button>
+    </div>
+
+    <section class="card">
+      <div class="card__head"><h2>01 · Submission &amp; Story Details</h2></div>
+      <div class="card__body">
+        <div class="grid-2">
+          <div class="field"><label>Sector</label><select class="select" data-path="details.sector">${optList(SECTORS, p.details.sector)}</select></div>
+          <div class="field"><label>Service line</label><select class="select" data-path="details.serviceLine">${optList(SERVICE_LINES, p.details.serviceLine)}</select></div>
+          <div class="field"><label>Submitted by</label><input class="input" data-path="details.submittedBy" value="${esc(p.details.submittedBy)}"></div>
+          <div class="field"><label>Submitter email</label><input class="input" data-path="details.email" value="${esc(p.details.email)}"></div>
+          <div class="field"><label>Content owner</label><input class="input" data-path="details.owner" value="${esc(p.details.owner)}"></div>
+          <div class="field"><label>Market</label><select class="select" data-path="story.market">${optList(MARKETS, p.story.market)}</select></div>
+          <div class="field"><label>Account / Client name</label><input class="input" data-path="story.clientName" value="${esc(p.story.clientName)}"></div>
+          <div class="field"><label>Theme</label><select class="select" data-path="story.theme">${optList(THEMES, p.story.theme)}</select></div>
+          <div class="field"><label>Focus area (sub-theme)</label><input class="input" data-path="story.subTheme" value="${esc(p.story.subTheme)}"></div>
+          <div class="field"><label>Content type</label><select class="select" data-path="story.contentType">${optList(CONTENT_TYPES, p.story.contentType)}</select></div>
+        </div>
+        <div class="field"><label>Content title</label><input class="input" data-path="story.title" value="${esc(p.story.title)}"></div>
+        <div class="field"><label>Content summary</label><textarea class="textarea" data-path="story.summary">${esc(p.story.summary)}</textarea></div>
+        <div class="field"><label>Key highlights / takeaways</label><textarea class="textarea" data-path="story.highlights">${esc(p.story.highlights)}</textarea></div>
+        <div class="field"><label>Full content</label><textarea class="textarea textarea--tall" data-path="story.fullContent">${esc(p.story.fullContent)}</textarea></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card__head"><h2>02 · Context &amp; Impact</h2></div>
+      <div class="card__body">
+        <div class="field"><label>Client context</label><textarea class="textarea" data-path="impact.clientContext">${esc(p.impact.clientContext)}</textarea></div>
+        <div class="field"><label>FNC India contribution</label><textarea class="textarea" data-path="impact.contribution">${esc(p.impact.contribution)}</textarea></div>
+        <div class="field"><label>Key business impact</label><textarea class="textarea" data-path="impact.impact">${esc(p.impact.impact)}</textarea></div>
+        <div class="field"><label>People / teams involved (comma-separated)</label><input class="input" id="f-people" value="${esc((p.impact.people || []).join(', '))}"></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card__head"><h2>03 · People &amp; Quotes</h2></div>
+      <div class="card__body">
+        <div class="grid-2">
+          <div class="field"><label>Feature a client or IBM leader?</label><select class="select" data-path="people.featured">${optList(['yes', 'no'], p.people.featured)}</select></div>
+          <div class="field"><label>Leader name</label><input class="input" data-path="people.name" value="${esc(p.people.name)}"></div>
+          <div class="field"><label>Leader designation</label><input class="input" data-path="people.role" value="${esc(p.people.role)}"></div>
+        </div>
+        <div class="field"><label>Quote</label><textarea class="textarea" data-path="people.quote">${esc(p.people.quote)}</textarea></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card__head"><h2>04 · Review &amp; Approval</h2></div>
+      <div class="card__body">
+        <div class="grid-2">
+          <div class="field"><label>Lead review status</label><select class="select" data-path="approval.reviewed">${optList(REVIEW_STATES, p.approval.reviewed)}</select></div>
+          <div class="field"><label>Approver name &amp; designation</label><input class="input" data-path="approval.approver" value="${esc(p.approval.approver)}"></div>
+          <div class="field"><label>Publication clearance</label><select class="select" data-path="approval.cleared">${optList(CLEARANCE_STATES, p.approval.cleared)}</select></div>
+        </div>
+        <label class="chk"><input type="checkbox" id="chk-heavy" ${p.assets.hasHeavyMedia ? 'checked' : ''}>Story has Heavy Media (&gt;200 MB) uploaded separately in Box (Tag: <code class="mono">${esc(p.tag)}</code>)</label>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card__head"><h2>05 · Images &amp; Media (${state.media.length} files · ${used})</h2></div>
+      <div class="card__body">
+        ${MEDIA_FOLDERS.map(mf => {
+          const items = state.media.filter(m => m.folder === mf.key);
+          return `<div class="media-group">
+            <div class="media-group__head">
+              <span class="media-group__title">${esc(mf.label)} (${items.length})</span>
+              <label class="btn btn--tertiary btn--sm">+ Upload ${mf.multiple ? 'files' : 'image'}<input type="file" data-add-media="${mf.key}" ${mf.multiple ? 'multiple' : ''} accept="${mf.accept}" hidden></label>
+            </div>
+            ${items.length ? `<div class="media-list">${items.map(m => `<div class="mitem">
+              <div class="mitem__preview">${m.url ? `<img src="${m.url}" alt="${esc(m.originalName)}">` : `<span class="mono" style="color:var(--text-3);font-size:.75rem">${esc(m.type)}</span>`}</div>
+              <div class="mitem__meta">
+                <div class="mitem__name" title="${esc(m.originalName)}">${esc(m.originalName)}</div>
+                <div class="mitem__foot"><span>${fmtSize(m.size)}</span><button class="btn btn--danger btn--sm" data-del-media="${m.id}">Delete</button></div>
+              </div>
+            </div>`).join('')}</div>` : `<div style="font-size:.8125rem;color:var(--text-3)">No files in ${esc(mf.key)}/</div>`}
+          </div>`;
+        }).join('')}
+        <div class="note-warn">
+          <strong>Note — Heavy Media (&gt;200 MB):</strong> Existing Heavy Media files already uploaded to Box <strong>cannot be removed or updated</strong> from this portal.<br>
+          If you need to add a new file over ${MAX_BUNDLE_MB} MB, prefix the filename with <code class="mono">${esc(p.tag)}</code>, paste the same tag into <strong>File description</strong>, and drop it into the embedded Box uploader below (<strong>${esc(targetFolderInfo(p.details).name)}</strong> folder).
+          <div class="actions" style="margin-top:.6rem">
+            <button type="button" class="btn btn--tertiary" id="btn-copy-tag">Copy tag (${esc(p.tag)})</button>
+            <a class="btn btn--secondary" href="${esc(targetFolderInfo(p.details).heavyMedia)}" target="_blank" rel="noopener noreferrer">Open Heavy Media Box in new tab</a>
+          </div>
+          ${p.assets.hasHeavyMedia ? `<iframe src="${esc(targetFolderInfo(p.details).heavyMedia)}" title="IBM Box Heavy Media Upload" style="width:100%;height:380px;border:1px solid var(--border-strong);margin-top:.75rem;background:#fff"></iframe>` : `<p style="margin:.6rem 0 0;color:var(--text-3)">Check <strong>Story has Heavy Media (&gt;200 MB)</strong> in Section 04 above to show the embedded Heavy Media Box uploader here.</p>`}
+        </div>
+      </div>
+    </section>
+  `;
+
+  $('#footer-bar').innerHTML = `<div class="sticky-bar">
+    <span style="font-size:.8125rem;color:var(--text-2)">Tag: <strong class="mono">${esc(p.tag)}</strong> · ${state.media.length} media file(s) (${used})</span>
+    <div class="actions">
+      <button class="btn btn--secondary btn--sm" id="btn-json">Download JSON only</button>
+      <button class="btn btn--primary" id="btn-zip">Generate &amp; Download New ZIP</button>
+    </div>
+  </div>`;
+}
+
+document.addEventListener('change', async e => {
+  if (e.target.id === 'pick-bundle' && e.target.files?.[0]) {
+    try { await loadBundleFile(e.target.files[0]); } catch (err) { toast('Load failed', err.message, 'warn'); }
+    e.target.value = '';
+  }
+  if (e.target.dataset.addMedia && e.target.files?.length) {
+    await addMediaFiles(e.target.dataset.addMedia, e.target.files);
+    e.target.value = '';
+  }
+  if (e.target.id === 'chk-heavy' && state.payload) {
+    state.payload.assets.hasHeavyMedia = e.target.checked;
+    syncAssetsToPayload();
+    render();
+  }
+  if (e.target.dataset.path === 'details.sector' || e.target.dataset.path === 'details.serviceLine') {
+    render();
+  }
+});
+
+document.addEventListener('input', e => {
+  if (!state.payload) return;
+  const path = e.target.dataset.path;
+  if (path) {
+    const [sec, key] = path.split('.');
+    state.payload[sec][key] = e.target.value;
+    if (path === 'story.title') { const h = $('h1'); if (h) h.textContent = e.target.value || 'Untitled story'; }
+  }
+  if (e.target.id === 'f-people') {
+    state.payload.impact.people = e.target.value.split(',').map(s => s.trim()).filter(Boolean);
+  }
+});
+
+document.addEventListener('click', e => {
+  const del = e.target.closest('[data-del-media]');
+  if (del) {
+    const id = del.dataset.delMedia;
+    state.media = state.media.filter(m => {
+      if (m.id === id) { if (m.url) URL.revokeObjectURL(m.url); return false; }
+      return true;
+    });
+    syncAssetsToPayload();
+    render();
+    toast('File removed', 'Media list updated.', 'info');
+  }
+  if (e.target.closest('#btn-howto') || e.target.closest('#btn-howto-hero')) openHowToModal();
+  if (e.target.id === 'modal-backdrop' || e.target.closest('#modal-close')) $('#modal-root').innerHTML = '';
+  if (e.target.closest('#btn-zip') || e.target.closest('#btn-zip-top') || e.target.closest('#btn-zip-again')) generateNewZip();
+  if (e.target.closest('#btn-copy-tag') && state.payload) {
+    navigator.clipboard?.writeText(state.payload.tag);
+    toast('Tag copied', state.payload.tag, 'success');
+  }
+  if (e.target.closest('#btn-json') && state.payload) {
+    syncAssetsToPayload();
+    downloadBlob(new Blob([JSON.stringify(state.payload, null, 2)], { type: 'application/json' }), `${state.payload.tag}.json`);
+    toast('JSON downloaded', `${state.payload.tag}.json`, 'success');
+  }
+});
+
+document.addEventListener('dragover', e => { const d = e.target.closest('#dropzone'); if (d) { e.preventDefault(); d.classList.add('is-over'); } });
+document.addEventListener('dragleave', e => { const d = e.target.closest('#dropzone'); if (d && !d.contains(e.relatedTarget)) d.classList.remove('is-over'); });
+document.addEventListener('drop', async e => {
+  const d = e.target.closest('#dropzone'); if (!d) return;
+  e.preventDefault(); d.classList.remove('is-over');
+  if (e.dataTransfer?.files?.[0]) {
+    try { await loadBundleFile(e.dataTransfer.files[0]); } catch (err) { toast('Load failed', err.message, 'warn'); }
+  }
+});
+
+function openHowToModal() {
+  $('#modal-root').innerHTML = `
+    <div class="modal" id="modal-backdrop" role="dialog" aria-modal="true" aria-label="How to Edit a Story ZIP">
+      <div class="modal__box">
+        <div class="modal__head">
+          <div><p class="eyebrow">Guide · FNC India Yearbook 2026</p><h2>How to Edit a Submitted Story ZIP</h2></div>
+          <button type="button" class="modal__x" id="modal-close" aria-label="Close">✕</button>
+        </div>
+        <div class="modal__body">
+          <div class="guide-step">
+            <h3>1. Upload your existing <code class="mono">YB26-*.zip</code></h3>
+            <ol>
+              <li>Download your submitted <code class="mono">.zip</code> bundle from IBM Box — you can access the Box submissions folder directly from this portal using the <strong>Open FNC Story Submissions Box Folder</strong> button.</li>
+              <li>Drag and drop the <code class="mono">.zip</code> (or click <strong>Select ZIP / JSON file</strong>) into this portal.</li>
+              <li>Your story JSON and all existing images (<code class="mono">Assets/</code>, <code class="mono">Client_logo/</code>, <code class="mono">Featured_people/</code>) are unpacked 100% locally in your browser.</li>
+            </ol>
+          </div>
+          <div class="guide-step">
+            <h3>2. Edit story fields &amp; review status</h3>
+            <ul>
+              <li>Update any text, dropdown, or approval field across sections <strong>01–04</strong> (including <strong>Lead review status</strong>, <strong>Approver</strong>, <strong>Full content</strong>, and the <strong>Heavy Media</strong> checkbox).</li>
+              <li>Your original <strong>Story Tag</strong> (<code class="mono">YB26-XXXX-XXXX_...</code>) is preserved automatically.</li>
+            </ul>
+          </div>
+          <div class="guide-step">
+            <h3>3. Add or remove images (Section 05)</h3>
+            <ul>
+              <li>Click <strong>Delete</strong> on any image card to remove it from the bundle.</li>
+              <li>Click <strong>+ Upload files / image</strong> inside <strong>Assets</strong>, <strong>Client Logo</strong>, or <strong>Featured Leader Photo</strong> to add new files (up to <strong>${MAX_BUNDLE_MB} MB</strong> total).</li>
+              <li><strong>Note:</strong> Existing <strong>Heavy Media (&gt;200 MB)</strong> files in Box <strong>cannot be removed or updated</strong> from this portal.</li>
+            </ul>
+          </div>
+          <div class="guide-step">
+            <h3>4. Generate new ZIP &amp; upload to Box</h3>
+            <ol>
+              <li>Click <strong>Generate &amp; Download New ZIP</strong> at the bottom (or top) of the page.</li>
+              <li>A fresh <code class="mono">&lt;StoryTag&gt;.zip</code> is downloaded with the updated JSON and media.</li>
+              <li>Click <strong>Open FNC Story Submissions Box Folder</strong> and upload the new <code class="mono">.zip</code> into your Sector / Service Line <code class="mono">01_Story_Submissions</code> folder (and inform your SPOC if replacing an earlier version).</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </div>`;
+}
+
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#modal-root').innerHTML) $('#modal-root').innerHTML = ''; });
+
+render();
+})();
+</script>
+</body>
+</html>
